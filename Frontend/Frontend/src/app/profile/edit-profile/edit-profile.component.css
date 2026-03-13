@@ -1,0 +1,140 @@
+/* Edit Profile Page Styles */
+.edit-profile-container {
+    min-height: calc(100vh - 80px);
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #fef6f6 0%, #fff 50%, #fef6f6 100%);
+    display: flex;
+    align-items: flex-start;
+    justify-content: center;
+}
+
+.edit-profile-card {
+    width: 100%;
+    max-width: 520px;
+    background: #fff;
+    border-radius: 28px;
+    padding: 40px;
+    box-shadow: 0 8px 40px rgba(0, 0, 0, 0.08);
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Header */
+.card-header-section {
+    margin-bottom: 32px;
+}
+
+.header-icon {
+    width: 72px;
+    height: 72px;
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 20px;
+    box-shadow: 0 8px 24px rgba(230, 0, 35, 0.35);
+}
+
+.header-icon i {
+    font-size: 32px;
+    color: #fff;
+}
+
+/* Custom Input */
+.custom-input {
+    border: 2px solid #e9ecef;
+    border-radius: 16px;
+    padding: 14px 18px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    background: #f8f9fa;
+}
+
+.custom-input:focus {
+    border-color: #e60023;
+    box-shadow: 0 0 0 4px rgba(230, 0, 35, 0.1);
+    background: #fff;
+}
+
+textarea.custom-input {
+    resize: none;
+}
+
+/* Image Preview */
+.image-preview {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    overflow: hidden;
+    margin: 0 auto;
+    border: 4px solid #fff;
+    box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+}
+
+.image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 12px;
+    border: none;
+    padding: 14px 18px;
+    margin-bottom: 24px;
+}
+
+.alert-success {
+    background-color: #d1e7dd;
+    color: #0a3622;
+}
+
+.alert-danger {
+    background-color: #f8d7da;
+    color: #842029;
+}
+
+/* Save Button */
+.btn-save {
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    border: none;
+    transition: all 0.2s ease;
+}
+
+.btn-save:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(230, 0, 35, 0.4);
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .edit-profile-container {
+        padding: 20px 16px;
+    }
+    
+    .edit-profile-card {
+        padding: 24px;
+        border-radius: 20px;
+    }
+    
+    .header-icon {
+        width: 60px;
+        height: 60px;
+    }
+    
+    .header-icon i {
+        font-size: 26px;
+    }
+}

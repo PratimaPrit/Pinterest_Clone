@@ -1,0 +1,137 @@
+<div class="search-container">
+    <!-- Search Bar Section -->
+    <div class="search-header">
+        <form (ngSubmit)="onSearch($event)" class="search-form">
+            <div class="search-input-wrapper">
+                <i class="bi bi-search search-icon"></i>
+                <input type="search" class="form-control search-input" placeholder="Search for ideas" [(ngModel)]="query"
+                    name="query" (input)="fetchSuggestions()" autocomplete="off">
+                <!-- Suggestions Dropdown -->
+                <div class="suggestions-dropdown" *ngIf="suggestions.length > 0">
+                    <div class="suggestion-item" *ngFor="let s of suggestions" (click)="selectSuggestion(s)">
+                        <i class="bi bi-search me-2 text-muted"></i>{{ s }}
+                    </div>
+                </div>
+            </div>
+        </form>
+    </div>
+
+    <!-- Tabs and Filters -->
+    <div class="filters-section">
+        <div class="btn-group tabs-wrapper" role="group">
+            <button type="button" class="btn tab-btn" [class.active]="activeTab === 'pins'" (click)="switchTab('pins')">
+                <i class="bi bi-pin-angle me-2"></i>Pins
+            </button>
+            <button type="button" class="btn tab-btn" [class.active]="activeTab === 'boards'" (click)="switchTab('boards')">
+                <i class="bi bi-collection me-2"></i>Boards
+            </button>
+        </div>
+
+        <div class="sort-wrapper d-flex align-items-center gap-3" *ngIf="query">
+            <span class="badge bg-light text-dark results-count" *ngIf="totalElements > 0">
+                <i class="bi bi-grid-3x3 me-1"></i>{{ totalElements }} results
+            </span>
+            <div class="sort-dropdown d-flex align-items-center gap-2">
+                <label class="sort-label text-muted small">Sort by:</label>
+                <select class="form-select form-select-sm sort-select" [(ngModel)]="sortBy" (change)="onSortChange(sortBy)">
+                    <option value="relevance">Relevance</option>
+                    <option value="date">Newest</option>
+                    <option value="popular">Most Popular</option>
+                </select>
+            </div>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-container text-center py-5">
+        <div class="spinner-border text-danger" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+        <p class="mt-3 text-muted">Searching...</p>
+    </div>
+
+    <!-- Pins Results -->
+    <div *ngIf="activeTab === 'pins' && !loading" class="results-section">
+        <app-masonry-grid [pins]="pins"></app-masonry-grid>
+
+        <!-- Empty State for Pins -->
+        <div *ngIf="pins.length === 0 && query" class="empty-state text-center py-5">
+            <div class="empty-icon mx-auto mb-4">
+                <i class="bi bi-search"></i>
+            </div>
+            <h3 class="fw-bold mb-2">No pins found for "{{ query }}"</h3>
+            <p class="text-muted mb-4">Try different keywords or explore trending topics</p>
+            <div class="trending-suggestions d-flex flex-wrap justify-content-center gap-2">
+                <span class="trending-label text-muted me-2">Trending:</span>
+                <button class="btn btn-sm trending-tag" *ngFor="let term of trendingSuggestions" (click)="searchTrending(term)">
+                    {{ term }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Boards Results -->
+    <div *ngIf="activeTab === 'boards' && !loading" class="results-section">
+        <div class="row row-cols-1 row-cols-sm-2 row-cols-lg-3 row-cols-xl-4 g-4 boards-grid">
+            <div class="col" *ngFor="let board of boards">
+                <div class="card board-card h-100" [routerLink]="['/board', board.id]">
+                    <div class="board-cover"
+                        [style.backgroundImage]="board.coverImageUrl ? 'url(' + board.coverImageUrl + ')' : 'none'">
+                        <div class="board-cover-placeholder" *ngIf="!board.coverImageUrl">
+                            <i class="bi bi-collection"></i>
+                        </div>
+                    </div>
+                    <div class="card-body board-info">
+                        <h5 class="card-title board-name fw-bold mb-2">{{ board.name }}</h5>
+                        <p class="card-text board-description text-muted small" *ngIf="board.description">{{ board.description }}</p>
+                        <div class="board-meta d-flex gap-3 text-muted small">
+                            <span class="board-pins">
+                                <i class="bi bi-pin me-1"></i>{{ board.pinsCount || board.pinCount || 0 }} Pins
+                            </span>
+                            <span class="board-creator" *ngIf="board.userName">
+                                <i class="bi bi-person me-1"></i>{{ board.userName }}
+                            </span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty State for Boards -->
+        <div *ngIf="boards.length === 0 && query" class="empty-state text-center py-5">
+            <div class="empty-icon mx-auto mb-4">
+                <i class="bi bi-collection"></i>
+            </div>
+            <h3 class="fw-bold mb-2">No boards found for "{{ query }}"</h3>
+            <p class="text-muted mb-4">Try searching for different topics or keywords</p>
+            <div class="trending-suggestions d-flex flex-wrap justify-content-center gap-2">
+                <span class="trending-label text-muted me-2">Try searching:</span>
+                <button class="btn btn-sm trending-tag" *ngFor="let term of trendingSuggestions" (click)="searchTrending(term)">
+                    {{ term }}
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Initial State (No Query) -->
+    <div *ngIf="!query && !loading" class="initial-state text-center py-5">
+        <div class="initial-icon mx-auto mb-4">
+            <i class="bi bi-search"></i>
+        </div>
+        <h3 class="fw-bold mb-2">What are you looking for?</h3>
+        <p class="text-muted mb-4">Search for pins, boards, or topics that interest you</p>
+        <div class="trending-suggestions d-flex flex-wrap justify-content-center gap-2">
+            <span class="trending-label text-muted me-2">Popular searches:</span>
+            <button class="btn btn-sm trending-tag" *ngFor="let term of trendingSuggestions" (click)="searchTrending(term)">
+                {{ term }}
+            </button>
+        </div>
+    </div>
+
+    <!-- Load More Button -->
+    <div class="load-more-section text-center py-4" *ngIf="hasMoreResults && !loading && query">
+        <button class="btn btn-danger btn-lg load-more-btn px-5" (click)="loadMore()">
+            <i class="bi bi-arrow-down-circle me-2"></i>Load More
+        </button>
+    </div>
+</div>

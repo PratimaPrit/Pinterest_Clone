@@ -1,0 +1,183 @@
+<div class="pin-detail-container" *ngIf="pin">
+    <!-- Draft Banner -->
+    <div *ngIf="pin.isDraft && isOwnPin()"
+        class="draft-banner alert alert-warning d-flex justify-content-between align-items-center">
+        <span><i class="bi bi-pencil-square me-2"></i>This pin is saved as a draft. Only you can see it.</span>
+        <button class="btn btn-success btn-sm rounded-pill px-3" (click)="publishDraft()">
+            <i class="bi bi-send me-1"></i>Publish Now
+        </button>
+    </div>
+
+    <div class="card pin-detail-card shadow-lg border-0">
+        <div class="row g-0">
+            <!-- Image Section -->
+            <div class="col-lg-6 pin-image-section">
+                <img [src]="pin.imageUrl" class="pin-image" [alt]="pin.title">
+            </div>
+
+            <!-- Content Section -->
+            <div class="col-lg-6">
+                <div class="card-body pin-content p-4 p-lg-5 d-flex flex-column h-100">
+                    <!-- Action Buttons -->
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-action"><i class="bi bi-three-dots"></i></button>
+                            <button class="btn btn-action"><i class="bi bi-upload"></i></button>
+                            <!-- Edit and Delete buttons for own pins -->
+                            <button *ngIf="isOwnPin() && !isEditMode" class="btn btn-action" (click)="enableEditMode()"
+                                title="Edit Pin">
+                                <i class="bi bi-pencil"></i>
+                            </button>
+                            <button *ngIf="isOwnPin() && !isEditMode" class="btn btn-action btn-delete"
+                                (click)="confirmDelete()" title="Delete Pin">
+                                <i class="bi bi-trash"></i>
+                            </button>
+                            <!-- Report button -->
+                            <button class="btn btn-action btn-report" (click)="openReportModal()" title="Report Pin">
+                                <i class="bi bi-flag"></i>
+                            </button>
+                        </div>
+
+                        <!-- Save Button with Board Selector -->
+                        <div class="position-relative">
+                            <button class="btn btn-save rounded-pill fw-bold px-4" [class.saved]="isSaved"
+                                (click)="toggleBoardSelector()">
+                                <i class="bi me-2" [ngClass]="isSaved ? 'bi-check-lg' : 'bi-bookmark'"></i>
+                                {{ isSaved ? 'Saved' : 'Save' }}
+                            </button>
+
+                            <!-- Board Selector Dropdown -->
+                            <div class="board-selector-dropdown" *ngIf="showBoardSelector">
+                                <p class="fw-bold mb-3">Save to board</p>
+                                <div class="board-list">
+                                    <button class="board-item" *ngFor="let board of userBoards"
+                                        (click)="saveToBoard(board.id)">
+                                        <div class="board-thumb">
+                                            <i class="bi bi-collection"></i>
+                                        </div>
+                                        <span>{{ board.name }}</span>
+                                    </button>
+                                </div>
+                                <div *ngIf="userBoards.length === 0" class="text-muted text-center py-3">
+                                    <i class="bi bi-collection fs-3 d-block mb-2"></i>
+                                    <small>No boards yet. <a routerLink="/board/create" class="text-danger">Create
+                                            one</a></small>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <a *ngIf="pin.destinationLink && !isEditMode" [href]="pin.destinationLink" target="_blank"
+                        class="destination-link mb-3">
+                        <i class="bi bi-link-45deg me-1"></i>{{ pin.destinationLink }}
+                    </a>
+
+                    <!-- View Mode -->
+                    <div *ngIf="!isEditMode" class="pin-info">
+                        <h1 class="pin-title fw-bold mb-3">{{ pin.title }}</h1>
+                        <p class="pin-description text-muted">{{ pin.description }}</p>
+                    </div>
+
+                    <!-- Edit Mode -->
+                    <div *ngIf="isEditMode" class="edit-form mb-3">
+                        <div class="mb-3">
+                            <label class="form-label fw-bold">Title</label>
+                            <input type="text" class="form-control custom-input" [(ngModel)]="editedPin.title"
+                                placeholder="Title">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Description</label>
+                            <textarea class="form-control custom-input" rows="3" [(ngModel)]="editedPin.description"
+                                placeholder="Description"></textarea>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Image URL</label>
+                            <input type="text" class="form-control custom-input" [(ngModel)]="editedPin.imageUrl"
+                                placeholder="Image URL">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">Destination Link</label>
+                            <input type="text" class="form-control custom-input" [(ngModel)]="editedPin.sourceUrl"
+                                placeholder="Destination Link">
+                        </div>
+                        <div class="d-flex gap-2">
+                            <button class="btn btn-danger rounded-pill px-4" (click)="saveEdit()">
+                                <i class="bi bi-check-lg me-1"></i>Save
+                            </button>
+                            <button class="btn btn-outline-secondary rounded-pill px-4"
+                                (click)="cancelEdit()">Cancel</button>
+                        </div>
+                    </div>
+
+                    <!-- Pin Owner Section -->
+                    <div class="mt-auto pin-owner pt-4 border-top d-flex align-items-center">
+                        <div class="owner-avatar" [routerLink]="['/profile', pin.userId]">
+                            {{ pinOwner?.username?.charAt(0)?.toUpperCase() || 'U' }}
+                        </div>
+                        <div class="owner-info ms-3">
+                            <a [routerLink]="['/profile', pin.userId]"
+                                class="owner-name fw-bold text-dark text-decoration-none">
+                                {{ pinOwner?.fullName || pinOwner?.username || 'User ' + pin.userId }}
+                            </a>
+                            <div class="owner-followers text-muted small">{{ followersCount }} followers</div>
+                        </div>
+                        <button *ngIf="!isOwnPin()" class="btn btn-follow rounded-pill ms-auto fw-bold"
+                            [class.following]="isFollowing" (click)="toggleFollow()">
+                            <i class="bi me-1" [ngClass]="isFollowing ? 'bi-person-check' : 'bi-person-plus'"></i>
+                            {{ isFollowing ? 'Following' : 'Follow' }}
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Backdrop to close board selector -->
+<div class="backdrop" *ngIf="showBoardSelector" (click)="showBoardSelector = false"></div>
+
+<!-- Delete Confirmation Modal -->
+<div *ngIf="showDeleteConfirm" class="delete-modal-backdrop">
+    <div class="delete-modal">
+        <div class="delete-icon mb-3">
+            <i class="bi bi-exclamation-triangle"></i>
+        </div>
+        <h5 class="fw-bold mb-3">Delete Pin?</h5>
+        <p class="text-muted">Are you sure you want to delete this pin? This action cannot be undone.</p>
+        <div class="d-flex gap-2 justify-content-center mt-4">
+            <button class="btn btn-outline-secondary rounded-pill px-4" (click)="cancelDelete()">Cancel</button>
+            <button class="btn btn-danger rounded-pill px-4" (click)="deletePin()">
+                <i class="bi bi-trash me-1"></i>Delete
+            </button>
+
+        </div>
+    </div>
+</div>
+
+<!-- Report Modal -->
+<div *ngIf="showReportModal" class="modal-backdrop">
+    <div class="modal-card">
+        <h3>Report Pin</h3>
+
+        <label>Reason *</label>
+        <select [(ngModel)]="reportReason">
+            <option value="" disabled>Select reason</option>
+            <option value="SPAM">Spam</option>
+            <option value="INAPPROPRIATE_CONTENT">Inappropriate Content</option>
+            <option value="COPYRIGHT_ISSUE">Copyright Issue</option>
+            <option value="HARASSMENT">Harassment</option>
+            <option value="OTHER">Other</option>
+        </select>
+
+        <label>Comments (max 300)</label>
+        <textarea [(ngModel)]="reportComments" maxlength="300" rows="4"></textarea>
+
+        <p *ngIf="reportError" style="color:red">{{ reportError }}</p>
+        <p *ngIf="reportSuccess" style="color:green">{{ reportSuccess }}</p>
+
+        <button (click)="submitReport()" [disabled]="reportLoading">
+            {{ reportLoading ? 'Submitting...' : 'Submit' }}
+        </button>
+        <button (click)="closeReportModal()">Cancel</button>
+    </div>
+</div>

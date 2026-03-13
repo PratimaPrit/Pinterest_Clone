@@ -1,0 +1,124 @@
+<div class="create-campaign-container">
+    <div class="container py-5">
+        <div class="promote-container">
+            <!-- Header -->
+            <div class="text-center mb-5">
+                <div class="promote-icon mb-4">
+                    <i class="bi bi-megaphone-fill"></i>
+                </div>
+                <h2 class="fw-bold mb-2">Promote Your Pins</h2>
+                <p class="text-muted mb-0">Select pins to mark as sponsored and reach a wider audience</p>
+            </div>
+
+            <div *ngIf="error" class="alert alert-danger d-flex align-items-center mb-4 shadow-sm rounded-4">
+                <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>{{ error }}
+            </div>
+            <div *ngIf="successMessage" class="alert alert-success d-flex align-items-center mb-4 shadow-sm rounded-4">
+                <i class="bi bi-check-circle-fill me-2 fs-5"></i>{{ successMessage }}
+            </div>
+
+            <!-- Loading State -->
+            <div *ngIf="loading" class="text-center py-5">
+                <div class="spinner-border text-primary spinner-border-lg" style="width: 3rem; height: 3rem;" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <p class="text-muted mt-3">Loading your pins...</p>
+            </div>
+
+            <!-- No Pins State -->
+            <div *ngIf="!loading && userPins.length === 0" class="text-center py-5">
+                <div class="empty-state">
+                    <div class="empty-icon mx-auto mb-4">
+                        <i class="bi bi-pin-angle"></i>
+                    </div>
+                    <h5 class="mt-3 fw-bold">No Pins Available</h5>
+                    <p class="text-muted mb-4">You don't have any pins to promote. Create a pin first!</p>
+                    <a routerLink="/create-pin" class="btn btn-create btn-lg rounded-pill px-4">
+                        <i class="bi bi-plus-lg me-2"></i>Create Pin
+                    </a>
+                </div>
+            </div>
+
+            <!-- Pin Selection -->
+            <div *ngIf="!loading && userPins.length > 0">
+                <!-- Selection Info -->
+                <div class="selection-info mb-4">
+                    <div class="d-flex justify-content-between align-items-center">
+                        <div class="d-flex align-items-center">
+                            <span class="badge bg-primary rounded-pill fs-6 me-2">{{ selectedPinIds.length }}</span>
+                            <span class="fw-medium">pins selected</span>
+                        </div>
+                        <button *ngIf="selectedPinIds.length > 0" 
+                                class="btn btn-outline-secondary btn-sm rounded-pill"
+                                (click)="clearSelection()">
+                            <i class="bi bi-x-lg me-1"></i>Clear Selection
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Pin Grid -->
+                <div class="pin-grid">
+                    <div *ngFor="let pin of userPins" 
+                         class="pin-card" 
+                         [class.selected]="isPinSelected(pin.id)"
+                         [class.already-sponsored]="pin.isSponsored"
+                         (click)="togglePinSelection(pin.id)">
+                        
+                        <!-- Already Sponsored Badge -->
+                        <div *ngIf="pin.isSponsored" class="sponsored-badge">
+                            <i class="bi bi-megaphone-fill"></i> Sponsored
+                        </div>
+                        
+                        <!-- Pin Image -->
+                        <div class="pin-image">
+                            <img [src]="pin.imageUrl" [alt]="pin.title">
+                            
+                            <!-- Selection Overlay -->
+                            <div class="selection-overlay">
+                                <div class="check-circle">
+                                    <i class="bi bi-check-lg"></i>
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <!-- Pin Info -->
+                        <div class="pin-info">
+                            <h6 class="pin-title">{{ pin.title || 'Untitled Pin' }}</h6>
+                            <div class="pin-stats">
+                                <span><i class="bi bi-heart-fill text-danger"></i> {{ pin.likesCount || 0 }}</span>
+                                <span><i class="bi bi-bookmark-fill text-primary"></i> {{ pin.savesCount || 0 }}</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Publish Button -->
+                <div class="publish-section mt-5">
+                    <div class="card border-0 shadow publish-card">
+                        <div class="card-body p-4">
+                            <div class="row align-items-center">
+                                <div class="col-md-8">
+                                    <h5 class="mb-1 fw-bold">
+                                        <i class="bi bi-rocket-takeoff me-2 text-primary"></i>Ready to promote?
+                                    </h5>
+                                    <p class="text-muted mb-0">
+                                        Selected pins will be marked as "Sponsored" and shown to all users across the platform.
+                                    </p>
+                                </div>
+                                <div class="col-md-4 text-md-end mt-3 mt-md-0">
+                                    <button class="btn btn-publish btn-lg px-4 rounded-pill"
+                                            [disabled]="selectedPinIds.length === 0 || submitting"
+                                            (click)="publishCampaign()">
+                                        <span *ngIf="submitting" class="spinner-border spinner-border-sm me-2" role="status"></span>
+                                        <i *ngIf="!submitting" class="bi bi-megaphone-fill me-2"></i>
+                                        {{ submitting ? 'Publishing...' : 'Publish Campaign' }}
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

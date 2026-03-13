@@ -1,0 +1,308 @@
+/* Business Profile Container */
+.business-profile-container {
+    min-height: calc(100vh - 80px);
+    background: linear-gradient(135deg, #f8f9ff 0%, #f0f0ff 100%);
+}
+
+/* Business Type Banner */
+.business-type-banner {
+    margin-top: -10px;
+    animation: fadeIn 0.5s ease-out;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.business-type-badge {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white;
+    padding: 10px 24px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    letter-spacing: 1.5px;
+    border-radius: 24px;
+    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.35);
+}
+
+.business-cover {
+    height: 320px;
+    background-color: #f0f0f0;
+    margin-bottom: 70px;
+    border-radius: 24px;
+    overflow: hidden;
+    border: 3px solid #6366f1;
+    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.2);
+}
+
+.cover-image {
+    width: 100%;
+    height: 100%;
+    background-size: cover;
+    background-position: center;
+    position: relative;
+}
+
+.business-watermark {
+    position: absolute;
+    top: 20px;
+    right: 20px;
+    background: rgba(99, 102, 241, 0.95);
+    color: white;
+    width: 56px;
+    height: 56px;
+    border-radius: 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 20px rgba(99, 102, 241, 0.5);
+}
+
+.logo-container {
+    position: absolute;
+    bottom: -55px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 6px;
+    background: white;
+    border-radius: 50%;
+    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.25);
+    border: 4px solid #6366f1;
+}
+
+.business-logo {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f0f0ff 0%, #e8e8ff 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.business-logo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.business-logo i {
+    font-size: 2.75rem;
+    color: #6366f1;
+}
+
+.verified-badge-logo {
+    position: absolute;
+    bottom: 8px;
+    right: 8px;
+    background: white;
+    border-radius: 50%;
+    padding: 4px;
+    color: #3b82f6;
+    font-size: 1.5rem;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+}
+
+.verified-pill {
+    font-size: 0.8rem;
+    padding: 8px 16px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+}
+
+.business-type-tag {
+    display: inline-block;
+    background: linear-gradient(135deg, #f0f0ff 0%, #e8e8ff 100%);
+    color: #6366f1;
+    padding: 8px 20px;
+    border-radius: 24px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    border: 2px solid #c7d2fe;
+}
+
+.business-link {
+    color: #6366f1;
+    padding: 10px 18px;
+    border-radius: 24px;
+    background: #f0f0ff;
+    font-weight: 500;
+    transition: all 0.2s ease;
+}
+
+.business-link:hover {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: white;
+    transform: translateY(-2px);
+}
+
+.business-contact {
+    color: #555;
+    padding: 10px 18px;
+    border-radius: 24px;
+    background: #f5f5f5;
+    font-weight: 500;
+}
+
+.followers-count {
+    display: inline-block;
+    background: #fff;
+    padding: 12px 28px;
+    border-radius: 20px;
+    box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+}
+
+/* Action Buttons */
+.btn-follow {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    color: #fff;
+    border: none;
+    font-weight: 600;
+}
+
+.btn-follow:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(99, 102, 241, 0.4);
+    color: #fff;
+}
+
+.btn-following {
+    background: #f0f0f0;
+    color: #333;
+    border: 2px solid #e9ecef;
+    font-weight: 600;
+}
+
+.btn-following:hover {
+    background: #e9ecef;
+    color: #333;
+}
+
+/* Edit Form Card */
+.edit-form-card {
+    border-radius: 20px;
+    animation: slideUp 0.3s ease-out;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+.form-control,
+.form-select {
+    border: 2px solid #e9ecef;
+    padding: 12px 16px;
+    transition: all 0.2s ease;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+/* Board Cards */
+.board-card {
+    transition: all 0.3s ease;
+    border: none;
+    overflow: hidden;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+}
+
+.board-card:hover {
+    transform: translateY(-8px);
+    box-shadow: 0 12px 32px rgba(0, 0, 0, 0.12);
+}
+
+.board-cover {
+    height: 160px;
+    background-color: #f8f9fa;
+    background-size: cover;
+    background-position: center;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+}
+
+/* Showcase Styles */
+.board-select-item {
+    cursor: pointer;
+    padding: 10px 16px;
+    border: 2px solid #e9ecef;
+    border-radius: 24px;
+    transition: all 0.2s ease;
+    font-weight: 500;
+}
+
+.board-select-item:hover {
+    background: #f0f0ff;
+    border-color: #c7d2fe;
+}
+
+.board-select-item.selected {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border-color: #6366f1;
+    color: #fff;
+}
+
+.showcase-badge {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    background: rgba(255, 255, 255, 0.95);
+    padding: 8px;
+    border-radius: 50%;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+    z-index: 10;
+}
+
+/* Showcase Section */
+.showcase-section {
+    background: linear-gradient(135deg, #fef3c7 0%, #fde68a 50%, #fef3c7 100%);
+    padding: 32px;
+    border-radius: 24px;
+    border: 3px solid #f59e0b;
+}
+
+.showcase-header {
+    border-bottom: 2px solid rgba(245, 158, 11, 0.3);
+    padding-bottom: 16px;
+}
+
+.showcase-board-card {
+    border: 2px solid #f59e0b !important;
+    background: white;
+    border-radius: 16px !important;
+}
+
+.showcase-board-card:hover {
+    border-color: #d97706 !important;
+    box-shadow: 0 12px 32px rgba(245, 158, 11, 0.25) !important;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .business-cover {
+        height: 200px;
+        margin-bottom: 60px;
+    }
+    
+    .logo-container {
+        bottom: -45px;
+    }
+    
+    .business-logo {
+        width: 90px;
+        height: 90px;
+    }
+    
+    .showcase-section {
+        padding: 20px;
+    }
+}

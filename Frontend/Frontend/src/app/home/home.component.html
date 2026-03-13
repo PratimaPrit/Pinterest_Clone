@@ -1,0 +1,32 @@
+<div class="home-container">
+    <!-- Hero Section for non-logged users can be added here -->
+    
+    <!-- Main Content -->
+    <div class="pins-feed">
+        <app-masonry-grid [pins]="pins"></app-masonry-grid>
+    </div>
+    
+    <!-- Loading State -->
+    <div *ngIf="loading" class="loading-wrapper">
+        <div class="text-center py-5">
+            <div class="spinner-border text-danger" role="status" style="width: 3rem; height: 3rem;">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="mt-3 text-muted fw-medium">Discovering ideas for you...</p>
+        </div>
+    </div>
+    
+    <!-- Empty State -->
+    <div *ngIf="!loading && pins.length === 0" class="empty-state-container">
+        <div class="text-center py-5">
+            <div class="empty-icon mb-4">
+                <i class="bi bi-pin-angle"></i>
+            </div>
+            <h3 class="fw-bold mb-2">No pins to show yet</h3>
+            <p class="text-muted mb-4">Start following people or create your own pins!</p>
+            <a routerLink="/pin/create" class="btn btn-danger btn-lg rounded-pill px-4">
+                <i class="bi bi-plus-lg me-2"></i>Create Pin
+            </a>
+        </div>
+    </div>
+</div>

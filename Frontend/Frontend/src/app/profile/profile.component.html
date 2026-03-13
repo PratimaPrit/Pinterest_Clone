@@ -1,0 +1,408 @@
+<div class="profile-container" *ngIf="user">
+    <!-- Profile Header -->
+    <div class="profile-header text-center">
+        <div class="avatar-wrapper mb-4">
+            <div class="profile-avatar"
+                [class.business-avatar-ring]="hasBusinessProfile">
+                {{ user.username.charAt(0).toUpperCase() }}
+            </div>
+        </div>
+        
+        <h1 class="profile-name fw-bold mb-1">{{ user.fullName || user.username }}</h1>
+        <p class="profile-username text-muted mb-3">@{{ user.username }}</p>
+        
+        <!-- Business Profile Badge -->
+        <div *ngIf="hasBusinessProfile && businessProfile" class="business-profile-banner mb-3" (click)="goToBusinessProfile()">
+            <div class="business-badge-link">
+                <i class="bi bi-briefcase-fill me-2"></i>
+                <span class="fw-semibold">{{ businessProfile.businessName }}</span>
+                <span *ngIf="businessProfile.verified" class="badge bg-white text-primary ms-2">
+                    <i class="bi bi-patch-check-fill"></i> Verified
+                </span>
+                <i class="bi bi-arrow-right-circle ms-2"></i>
+            </div>
+            <small class="d-block text-muted mt-2">View Business Profile</small>
+        </div>
+        
+        <p *ngIf="user.bio" class="profile-bio text-muted mb-4">{{ user.bio }}</p>
+
+        <!-- Followers/Following Stats -->
+        <div class="profile-stats mb-4">
+            <a [routerLink]="['/profile', userId, 'followers']" class="stat-link">
+                <strong>{{ followersCount }}</strong> followers
+            </a>
+            <span class="stat-divider">·</span>
+            <a [routerLink]="['/profile', userId, 'following']" class="stat-link">
+                <strong>{{ followingCount }}</strong> following
+            </a>
+            <a *ngIf="isOwnProfile" [routerLink]="['/profile', userId, 'invitations']"
+                class="stat-link ms-3">
+                <i class="bi bi-envelope me-1"></i> Invitations
+            </a>
+        </div>
+
+        <!-- Action Buttons -->
+        <div class="profile-actions d-flex justify-content-center gap-2 mb-4">
+            <button class="btn btn-light rounded-pill fw-semibold px-4">
+                <i class="bi bi-share me-1"></i>Share
+            </button>
+            <button *ngIf="isOwnProfile" class="btn btn-light rounded-pill fw-semibold px-4"
+                [routerLink]="['/profile', userId, 'edit']">
+                <i class="bi bi-pencil me-1"></i>Edit Profile
+            </button>
+            <button *ngIf="!isOwnProfile" class="btn rounded-pill fw-semibold px-4" 
+                [class.btn-danger]="!isFollowing"
+                [class.btn-light]="isFollowing" 
+                (click)="toggleFollow()">
+                {{ isFollowing ? 'Unfollow' : 'Follow' }}
+            </button>
+
+            <!-- More Options Dropdown -->
+            <div class="dropdown" *ngIf="!isOwnProfile">
+                <button class="btn btn-light rounded-pill px-3" type="button" data-bs-toggle="dropdown" aria-expanded="false">
+                    <i class="bi bi-three-dots"></i>
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li>
+                        <a class="dropdown-item" (click)="toggleBlock()" style="cursor: pointer;">
+                            <i class="bi me-2" [class.bi-slash-circle]="!isBlocked" [class.bi-unlock]="isBlocked"></i>
+                            {{ isBlocked ? 'Unblock User' : 'Block User' }}
+                        </a>
+                    </li>
+                    <li>
+                        <a class="dropdown-item text-danger" (click)="openReportModal()" style="cursor: pointer;">
+                            <i class="bi bi-flag me-2"></i>Report User
+                        </a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+
+        <!-- Blocked Banner -->
+        <div *ngIf="isBlocked" class="alert alert-warning d-inline-flex align-items-center mb-4 rounded-pill px-4">
+            <i class="bi bi-slash-circle me-2"></i>
+            You have blocked this user. <a (click)="toggleBlock()" class="ms-1 fw-bold" style="cursor: pointer;">Unblock</a>
+        </div>
+    </div>
+
+    <!-- Tabs -->
+    <div class="profile-tabs mb-4">
+        <div class="tabs-wrapper">
+            <button class="tab-btn" [class.active]="activeTab === 'created'" (click)="switchTab('created')">
+                <i class="bi bi-pin-angle me-1"></i>My Pins
+            </button>
+            <button class="tab-btn" [class.active]="activeTab === 'saved'" (click)="switchTab('saved')">
+                <i class="bi bi-collection me-1"></i>My Boards
+            </button>
+            <button *ngIf="isOwnProfile" class="tab-btn" [class.active]="activeTab === 'drafts'" (click)="switchTab('drafts')">
+                <i class="bi bi-file-earmark me-1"></i>Drafts
+                <span *ngIf="draftPins.length > 0" class="badge bg-danger ms-1">{{ draftPins.length }}</span>
+            </button>
+            <button *ngIf="isOwnProfile" class="tab-btn" [class.active]="activeTab === 'collaborating'" (click)="switchTab('collaborating')">
+                <i class="bi bi-people me-1"></i>Collaborating
+            </button>
+        </div>
+    </div>
+
+    <!-- Created Tab - Pins -->
+    <div *ngIf="activeTab === 'created'">
+        <!-- Sort Options -->
+        <div class="d-flex justify-content-end mb-3" *ngIf="pins.length > 0">
+            <div class="dropdown">
+                <button class="btn btn-light rounded-pill dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-sort-down me-1"></i>Sort: {{ pinSortBy === 'newest' ? 'Newest' : pinSortBy === 'oldest' ? 'Oldest' : 'A-Z' }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" [class.active]="pinSortBy === 'newest'" (click)="sortPins('newest')">Newest first</a></li>
+                    <li><a class="dropdown-item" [class.active]="pinSortBy === 'oldest'" (click)="sortPins('oldest')">Oldest first</a></li>
+                    <li><a class="dropdown-item" [class.active]="pinSortBy === 'alphabetical'" (click)="sortPins('alphabetical')">Alphabetical (A-Z)</a></li>
+                </ul>
+            </div>
+        </div>
+        <app-masonry-grid [pins]="pins"></app-masonry-grid>
+        <div *ngIf="pins.length === 0" class="text-muted py-5">
+            <i class="bi bi-pin-angle fs-1"></i>
+            <p class="mt-3">No pins created yet</p>
+        </div>
+    </div>
+
+    <!-- Drafts Tab - Draft Pins -->
+    <div *ngIf="activeTab === 'drafts'">
+        <div class="alert alert-info mb-4">
+            <i class="bi bi-info-circle me-2"></i>
+            Draft pins are only visible to you. Click on a draft to continue editing and publish it.
+        </div>
+        <div class="row row-cols-2 row-cols-md-4 g-3 justify-content-center">
+            <div class="col" *ngFor="let draft of draftPins">
+                <div class="card border-0 rounded-4 shadow-sm" [routerLink]="['/pin', draft.id]" style="cursor: pointer;">
+                    <img [src]="draft.imageUrl" class="card-img-top rounded-top-4" style="height: 150px; object-fit: cover;">
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-1 text-truncate">{{ draft.title }}</h6>
+                        <span class="badge bg-warning text-dark"><i class="bi bi-pencil me-1"></i>Draft</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="draftPins.length === 0" class="text-muted py-5">
+            <i class="bi bi-file-earmark-text fs-1"></i>
+            <p class="mt-3">No draft pins</p>
+            <p><a routerLink="/pin/create" class="btn btn-danger rounded-pill">Create a Pin</a></p>
+        </div>
+    </div>
+
+    <!-- Saved Tab - Boards -->
+    <div *ngIf="activeTab === 'saved'">
+        <!-- Sort and Manage Options -->
+        <div class="d-flex justify-content-between mb-3" *ngIf="boards.length > 0 || isOwnProfile">
+            <div *ngIf="isOwnProfile">
+                <button class="btn rounded-pill" [class.btn-dark]="isManagingBoards" [class.btn-light]="!isManagingBoards"
+                    (click)="toggleManageBoards()">
+                    <i class="bi bi-gear me-1"></i>{{ isManagingBoards ? 'Done' : 'Manage' }}
+                </button>
+            </div>
+            <div class="dropdown" *ngIf="boards.length > 0">
+                <button class="btn btn-light rounded-pill dropdown-toggle" type="button" data-bs-toggle="dropdown">
+                    <i class="bi bi-sort-down me-1"></i>Sort: {{ boardSortBy === 'newest' ? 'Newest' : boardSortBy === 'oldest' ? 'Oldest' : boardSortBy === 'alphabetical' ? 'A-Z' : 'Custom' }}
+                </button>
+                <ul class="dropdown-menu dropdown-menu-end">
+                    <li><a class="dropdown-item" [class.active]="boardSortBy === 'newest'" (click)="sortBoards('newest')">Newest first</a></li>
+                    <li><a class="dropdown-item" [class.active]="boardSortBy === 'oldest'" (click)="sortBoards('oldest')">Oldest first</a></li>
+                    <li><a class="dropdown-item" [class.active]="boardSortBy === 'alphabetical'" (click)="sortBoards('alphabetical')">Alphabetical (A-Z)</a></li>
+                </ul>
+            </div>
+        </div>
+        <div class="row row-cols-2 row-cols-md-4 g-3 justify-content-center">
+            <div class="col" *ngFor="let board of boards; let i = index">
+                <div class="card border-0 rounded-4 shadow-sm text-start position-relative" 
+                    [routerLink]="!isManagingBoards ? ['/board', board.id] : null"
+                    [style.cursor]="isManagingBoards ? 'default' : 'pointer'">
+                    <!-- Management Controls -->
+                    <div *ngIf="isManagingBoards && isOwnProfile" class="position-absolute top-0 end-0 p-2 d-flex gap-1" style="z-index: 10;">
+                        <button class="btn btn-sm btn-light rounded-circle" (click)="moveBoardUp(i, $event)" [disabled]="i === 0" title="Move up">
+                            <i class="bi bi-arrow-up"></i>
+                        </button>
+                        <button class="btn btn-sm btn-light rounded-circle" (click)="moveBoardDown(i, $event)" [disabled]="i === boards.length - 1" title="Move down">
+                            <i class="bi bi-arrow-down"></i>
+                        </button>
+                        <button class="btn btn-sm btn-light rounded-circle" (click)="startEditBoard(board, $event)" title="Rename">
+                            <i class="bi bi-pencil"></i>
+                        </button>
+                        <button class="btn btn-sm btn-danger rounded-circle" (click)="confirmDeleteBoard(board, $event)" title="Delete">
+                            <i class="bi bi-trash"></i>
+                        </button>
+                    </div>
+                    <div class="rounded-top-4" style="height: 100px; overflow: hidden;">
+                        <img *ngIf="board.coverImageUrl" [src]="board.coverImageUrl" 
+                            class="w-100 h-100" style="object-fit: cover;">
+                        <div *ngIf="!board.coverImageUrl" class="bg-light w-100 h-100 d-flex align-items-center justify-content-center">
+                            <i class="bi bi-image text-muted fs-3"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <!-- Edit Board Name -->
+                        <div *ngIf="editingBoardId === board.id" class="mb-2">
+                            <input type="text" class="form-control form-control-sm" [(ngModel)]="editingBoardName" 
+                                (click)="$event.stopPropagation()" (keydown.enter)="saveEditBoard(board, $event)">
+                            <div class="d-flex gap-1 mt-1">
+                                <button class="btn btn-sm btn-success" (click)="saveEditBoard(board, $event)">Save</button>
+                                <button class="btn btn-sm btn-secondary" (click)="cancelEditBoard($event)">Cancel</button>
+                            </div>
+                        </div>
+                        <h6 *ngIf="editingBoardId !== board.id" class="fw-bold mb-1">{{ board.name }}</h6>
+                        <small class="text-muted">{{ board.pinsCount || board.pinCount || 0 }} Pins</small>
+                        <span *ngIf="board.isPrivate" class="ms-2"><i class="bi bi-lock-fill text-muted"></i></span>
+                        <div class="mt-2" *ngIf="isOwnProfile && !isManagingBoards">
+                            <button class="btn btn-sm btn-secondary rounded-pill fw-bold"
+                                (click)="inviteCollaborator(board, $event)">Invite</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            <!-- Create Board Button -->
+            <div class="col" *ngIf="isOwnProfile">
+                <div class="card border-0 rounded-4 shadow-sm text-center d-flex align-items-center justify-content-center"
+                    style="height: 160px; cursor: pointer;" routerLink="/board/create">
+                    <i class="bi bi-plus-lg fs-1 text-muted"></i>
+                </div>
+            </div>
+        </div>
+        <div *ngIf="boards.length === 0 && !isOwnProfile" class="text-muted py-5">
+            <i class="bi bi-collection fs-1"></i>
+            <p class="mt-3">No boards yet</p>
+        </div>
+    </div>
+
+    <!-- Collaborating Tab - Boards where user is a collaborator -->
+    <div *ngIf="activeTab === 'collaborating'">
+        <!-- Boards I'm collaborating on -->
+        <h5 class="fw-bold mb-3" *ngIf="collaboratingBoards.length > 0">Boards I'm Collaborating On</h5>
+        <div class="row row-cols-2 row-cols-md-4 g-3 justify-content-center mb-5"
+            *ngIf="collaboratingBoards.length > 0">
+            <div class="col" *ngFor="let board of collaboratingBoards">
+                <div class="card border-0 rounded-4 shadow-sm text-start" [routerLink]="['/board', board.id]"
+                    style="cursor: pointer;">
+                    <div class="rounded-top-4" style="height: 100px; overflow: hidden;">
+                        <img *ngIf="board.coverImageUrl" [src]="board.coverImageUrl" 
+                            class="w-100 h-100" style="object-fit: cover;">
+                        <div *ngIf="!board.coverImageUrl" class="bg-light w-100 h-100 d-flex align-items-center justify-content-center">
+                            <i class="bi bi-image text-muted fs-3"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-1">{{ board.name }}</h6>
+                        <small class="text-muted">{{ board.pinsCount || board.pinCount || 0 }} Pins</small>
+                        <span *ngIf="board.isPrivate" class="ms-2"><i class="bi bi-lock-fill text-muted"></i></span>
+                        <div class="mt-2">
+                            <span class="badge bg-info text-white">Collaborator</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Boards I've shared with others -->
+        <h5 class="fw-bold mb-3" *ngIf="sharedBoards.length > 0">My Boards with Collaborators</h5>
+        <div class="row row-cols-2 row-cols-md-4 g-3 justify-content-center mb-5" *ngIf="sharedBoards.length > 0">
+            <div class="col" *ngFor="let item of sharedBoards">
+                <div class="card border-0 rounded-4 shadow-sm text-start" [routerLink]="['/board', item.board.id]"
+                    style="cursor: pointer;">
+                    <div class="rounded-top-4" style="height: 100px; overflow: hidden;">
+                        <img *ngIf="item.board.coverImageUrl" [src]="item.board.coverImageUrl" 
+                            class="w-100 h-100" style="object-fit: cover;">
+                        <div *ngIf="!item.board.coverImageUrl" class="bg-light w-100 h-100 d-flex align-items-center justify-content-center">
+                            <i class="bi bi-image text-muted fs-3"></i>
+                        </div>
+                    </div>
+                    <div class="card-body">
+                        <h6 class="fw-bold mb-1">{{ item.board.name }}</h6>
+                        <small class="text-muted">{{ item.board.pinsCount || item.board.pinCount || 0 }} Pins</small>
+                        <span *ngIf="item.board.isPrivate" class="ms-2"><i
+                                class="bi bi-lock-fill text-muted"></i></span>
+                        <div class="mt-2">
+                            <span class="badge bg-success text-white">{{ item.collaboratorCount }}
+                                Collaborator(s)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Empty state when both are empty -->
+        <div *ngIf="collaboratingBoards.length === 0 && sharedBoards.length === 0" class="text-muted py-5 text-center">
+            <i class="bi bi-people fs-1"></i>
+            <p class="mt-3">No collaboration yet</p>
+            <small>Accept invitations or invite others to your boards to see them here</small>
+        </div>
+    </div>
+</div>
+
+<!-- Invite Collaborator Modal -->
+<div class="modal-backdrop" *ngIf="showInviteModal" (click)="closeInviteModal()"></div>
+<div class="modal-dialog-centered invite-modal" *ngIf="showInviteModal">
+    <div class="modal-content rounded-4 p-4">
+        <div class="modal-header border-0">
+            <h5 class="modal-title fw-bold">Invite to {{ selectedBoardName }}</h5>
+            <button type="button" class="btn-close" (click)="closeInviteModal()"></button>
+        </div>
+        <div class="modal-body">
+            <p class="text-muted mb-3">Select someone from your following list to invite:</p>
+
+            <!-- Loading -->
+            <div *ngIf="loadingFollowing" class="text-center py-4">
+                <div class="spinner-border text-danger" role="status"></div>
+                <p class="mt-2 text-muted">Loading your following...</p>
+            </div>
+
+            <!-- Following List -->
+            <div class="following-list" *ngIf="!loadingFollowing">
+                <div class="user-item d-flex align-items-center p-3 mb-2 rounded-3" *ngFor="let user of followingUsers"
+                    (click)="sendInvitationToUser(user)">
+                    <div class="user-avatar me-3">
+                        <img *ngIf="user.profileImage" [src]="user.profileImage" alt="Profile" class="rounded-circle">
+                        <div *ngIf="!user.profileImage" class="avatar-placeholder rounded-circle">
+                            {{ user.username.charAt(0).toUpperCase() }}
+                        </div>
+                    </div>
+                    <div class="user-info flex-grow-1">
+                        <p class="mb-0 fw-bold">{{ user.fullName || user.username }}</p>
+                        <small class="text-muted">@{{ user.username }}</small>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </div>
+
+                <!-- Empty State -->
+                <div *ngIf="followingUsers.length === 0" class="text-center text-muted py-4">
+                    <i class="bi bi-people fs-1"></i>
+                    <p class="mt-3">You're not following anyone yet</p>
+                    <small>Follow users to invite them to your boards</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- Report Modal -->
+<div class="modal-backdrop" *ngIf="showReportModal" (click)="closeReportModal()"></div>
+<div class="modal-dialog-centered report-modal" *ngIf="showReportModal">
+    <div class="modal-content rounded-4 p-4">
+        <div class="modal-header border-0">
+            <h5 class="modal-title fw-bold">Report User</h5>
+            <button type="button" class="btn-close" (click)="closeReportModal()"></button>
+        </div>
+        <div class="modal-body">
+            <p class="text-muted mb-3">Why are you reporting this user?</p>
+            <div class="mb-3">
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="reportReason" id="reason1" value="spam"
+                        [(ngModel)]="reportReason">
+                    <label class="form-check-label" for="reason1">Spam or misleading</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="reportReason" id="reason2" value="harassment"
+                        [(ngModel)]="reportReason">
+                    <label class="form-check-label" for="reason2">Harassment or bullying</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="reportReason" id="reason3" value="impersonation"
+                        [(ngModel)]="reportReason">
+                    <label class="form-check-label" for="reason3">Impersonation</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="reportReason" id="reason4" value="inappropriate"
+                        [(ngModel)]="reportReason">
+                    <label class="form-check-label" for="reason4">Inappropriate content</label>
+                </div>
+                <div class="form-check mb-2">
+                    <input class="form-check-input" type="radio" name="reportReason" id="reason5" value="other"
+                        [(ngModel)]="reportReason">
+                    <label class="form-check-label" for="reason5">Other</label>
+                </div>
+            </div>
+            <div class="mb-3">
+                <label class="form-label">Additional details (optional)</label>
+                <textarea class="form-control" rows="3" [(ngModel)]="reportDescription"
+                    placeholder="Provide more context about this report..."></textarea>
+            </div>
+        </div>
+        <div class="modal-footer border-0">
+            <button type="button" class="btn btn-light rounded-pill" (click)="closeReportModal()">Cancel</button>
+            <button type="button" class="btn btn-danger rounded-pill" (click)="submitReport()"
+                [disabled]="reportSubmitting || !reportReason">
+                {{ reportSubmitting ? 'Submitting...' : 'Submit Report' }}
+            </button>
+        </div>
+    </div>
+</div>
+
+<!-- Delete Board Confirmation Modal -->
+<div *ngIf="showDeleteBoardModal" class="position-fixed top-0 start-0 w-100 h-100 d-flex align-items-center justify-content-center" 
+    style="z-index: 1050; background-color: rgba(0,0,0,0.5);" (click)="cancelDeleteBoard()">
+    <div class="bg-white rounded-4 p-4 shadow" style="max-width: 400px;" (click)="$event.stopPropagation()">
+        <h5 class="fw-bold mb-3">Delete Board?</h5>
+        <p class="text-muted">Are you sure you want to delete "<strong>{{ boardToDelete?.name }}</strong>"? This will also delete all pins in this board. This action cannot be undone.</p>
+        <div class="d-flex gap-2 justify-content-end">
+            <button class="btn btn-outline-secondary rounded-pill px-4" (click)="cancelDeleteBoard()">Cancel</button>
+            <button class="btn btn-danger rounded-pill px-4" (click)="deleteBoard()">Delete</button>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,254 @@
+<div class="campaign-detail-container">
+    <div class="container py-4">
+        <!-- Back Button -->
+        <button class="btn btn-back mb-4" (click)="goBack()">
+            <i class="bi bi-arrow-left me-2"></i>Back to Campaigns
+        </button>
+
+        <!-- Loading State -->
+        <div *ngIf="loading" class="text-center py-5">
+            <div class="spinner-border text-primary spinner-border-lg" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-muted mt-3">Loading campaign details...</p>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error" class="alert alert-danger d-flex align-items-center shadow-sm rounded-4">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>{{ error }}
+        </div>
+
+        <!-- Campaign Detail -->
+        <div *ngIf="campaign && !loading">
+            <div class="card shadow border-0 main-card mb-4">
+                <div class="card-body p-4 p-md-5">
+                    <div class="d-flex flex-column flex-md-row justify-content-between align-items-start gap-3 mb-4">
+                        <div class="d-flex align-items-center gap-3">
+                            <div class="campaign-icon-lg">
+                                <i class="bi bi-megaphone-fill"></i>
+                            </div>
+                            <div>
+                                <h2 class="fw-bold mb-2">{{ campaign.name }}</h2>
+                                <span class="badge rounded-pill fs-6" [ngClass]="getStatusBadgeClass(campaign.status)">
+                                    {{ campaign.status }}
+                                </span>
+                            </div>
+                        </div>
+
+                        <!-- Status Actions -->
+                        <div class="d-flex gap-2 flex-wrap">
+                            <button *ngIf="campaign.status === 'DRAFT'" class="btn btn-success rounded-pill px-3"
+                                (click)="updateStatus('ACTIVE')" [disabled]="updating">
+                                <i class="bi bi-play-fill me-1"></i>Activate
+                            </button>
+                            <button *ngIf="campaign.status === 'ACTIVE'" class="btn btn-warning rounded-pill px-3"
+                                (click)="updateStatus('PAUSED')" [disabled]="updating">
+                                <i class="bi bi-pause-fill me-1"></i>Pause
+                            </button>
+                            <button *ngIf="campaign.status === 'PAUSED'" class="btn btn-success rounded-pill px-3"
+                                (click)="updateStatus('ACTIVE')" [disabled]="updating">
+                                <i class="bi bi-play-fill me-1"></i>Resume
+                            </button>
+                            <button *ngIf="campaign.status === 'ACTIVE' || campaign.status === 'PAUSED'"
+                                class="btn btn-outline-secondary rounded-pill px-3" (click)="updateStatus('COMPLETED')" [disabled]="updating">
+                                <i class="bi bi-check-circle me-1"></i>Complete
+                            </button>
+                        </div>
+                    </div>
+
+                    <p *ngIf="campaign.description" class="lead text-muted mb-4">
+                        {{ campaign.description }}
+                    </p>
+
+                    <div class="row g-4 mb-4">
+                        <!-- Analytics Section Header -->
+                        <div class="col-12">
+                            <h4 class="fw-bold mb-3">
+                                <i class="bi bi-bar-chart-fill me-2 text-primary"></i>Campaign Analytics
+                            </h4>
+                        </div>
+
+                        <!-- Impressions -->
+                        <div class="col-md-3">
+                            <div class="stat-card analytics-card">
+                                <div class="stat-icon impressions">
+                                    <i class="bi bi-eye-fill"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Impressions</small>
+                                    <h5 class="mb-0 fw-bold">{{ campaign.totalImpressions | number }}</h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Clicks -->
+                        <div class="col-md-3">
+                            <div class="stat-card analytics-card">
+                                <div class="stat-icon clicks">
+                                    <i class="bi bi-cursor-fill"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Clicks</small>
+                                    <h5 class="mb-0 fw-bold">{{ campaign.totalClicks | number }}</h5>
+                                    <small class="text-success fw-medium">
+                                        {{ campaign.clickThroughRate | number:'1.1-2' }}% CTR
+                                    </small>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Saves -->
+                        <div class="col-md-3">
+                            <div class="stat-card analytics-card">
+                                <div class="stat-icon saves">
+                                    <i class="bi bi-pin-angle-fill"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Saves</small>
+                                    <h5 class="mb-0 fw-bold">{{ campaign.totalSaves | number }}</h5>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Engagement Rate -->
+                        <div class="col-md-3">
+                            <div class="stat-card analytics-card">
+                                <div class="stat-icon engagement">
+                                    <i class="bi bi-graph-up-arrow"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Engagement Rate</small>
+                                    <h5 class="mb-0 fw-bold">{{ campaign.engagementRate | number:'1.1-2' }}%</h5>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <hr class="my-4">
+
+                    <div class="row g-4">
+                        <!-- Objective -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="stat-card">
+                                <div class="stat-icon objective">
+                                    <i class="bi bi-bullseye"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Objective</small>
+                                    <h6 class="mb-0 fw-semibold">{{ campaign.objective }}</h6>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Budget -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="stat-card">
+                                <div class="stat-icon budget">
+                                    <i class="bi bi-currency-dollar"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Total Budget</small>
+                                    <h6 class="mb-0 fw-semibold">{{ campaign.budget ? ('$' + campaign.budget) : 'Not set' }}</h6>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Daily Budget -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="stat-card">
+                                <div class="stat-icon daily">
+                                    <i class="bi bi-calendar-day"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Daily Budget</small>
+                                    <h6 class="mb-0 fw-semibold">{{ campaign.dailyBudget ? ('$' + campaign.dailyBudget) : 'Not set' }}
+                                    </h6>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Target Audience -->
+                        <div class="col-md-6 col-lg-3">
+                            <div class="stat-card">
+                                <div class="stat-icon audience">
+                                    <i class="bi bi-people-fill"></i>
+                                </div>
+                                <div>
+                                    <small class="text-muted">Target Audience</small>
+                                    <h6 class="mb-0 fw-semibold">{{ campaign.targetAudience || 'All users' }}</h6>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Date Range -->
+                    <div *ngIf="campaign.startDate || campaign.endDate" class="mt-4 p-3 date-range-card rounded-4">
+                        <div class="d-flex align-items-center">
+                            <i class="bi bi-calendar-range me-3 text-primary fs-5"></i>
+                            <span>
+                                <strong>Campaign Period:</strong>
+                                {{ campaign.startDate | date:'MMM d, yyyy' }}
+                                <span *ngIf="campaign.endDate"> - {{ campaign.endDate | date:'MMM d, yyyy' }}</span>
+                            </span>
+                        </div>
+                    </div>
+
+                    <!-- Promoted Pins -->
+                    <hr class="my-4">
+
+                    <div class="mb-4">
+                        <h5 class="fw-bold">
+                            <i class="bi bi-pin-fill me-2 text-primary"></i>Promoted Pins
+                        </h5>
+                    </div>
+
+                    <div class="row g-3">
+                        <div *ngFor="let pin of sponsoredPins" class="col-md-6 col-lg-4">
+                            <div class="card h-100 pin-card shadow-sm border-0">
+                                <div class="row g-0 h-100">
+                                    <div class="col-4">
+                                        <img [src]="pin.imageUrl || 'assets/images/placeholder.jpg'"
+                                            (error)="pin.imageUrl = 'assets/images/placeholder.jpg'"
+                                            class="img-fluid rounded-start h-100"
+                                            style="object-fit: cover; min-height: 100px;" alt="Pin">
+                                    </div>
+                                    <div class="col-8">
+                                        <div class="card-body p-3 d-flex flex-column h-100 justify-content-between">
+                                            <div>
+                                                <h6 class="card-title text-truncate mb-2 fw-semibold" title="{{ pin.title }}">{{
+                                                    pin.title || 'Untitled Pin' }}</h6>
+                                                <div class="d-flex justify-content-between small text-muted">
+                                                    <span><i class="bi bi-eye me-1"></i>{{ pin.impressions || 0 }}</span>
+                                                    <span><i class="bi bi-cursor me-1"></i>{{ pin.clicks || 0 }}</span>
+                                                    <span><i class="bi bi-pin-angle me-1"></i>{{ pin.saves || 0 }}</span>
+                                                </div>
+                                            </div>
+                                            <div class="mt-2" *ngIf="pin.destinationUrl">
+                                                <a [href]="pin.destinationUrl" target="_blank"
+                                                    class="btn btn-sm btn-outline-primary w-100 rounded-pill">
+                                                    <i class="bi bi-link-45deg me-1"></i>Visit Link
+                                                </a>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div *ngIf="sponsoredPins.length === 0" class="col-12 text-center py-5">
+                            <div class="empty-pins">
+                                <i class="bi bi-pin-angle display-4 text-muted d-block mb-3 opacity-50"></i>
+                                <p class="text-muted mb-0">No pins promoted in this campaign.</p>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Created Date -->
+                    <div class="mt-4 text-muted small d-flex align-items-center">
+                        <i class="bi bi-clock me-2"></i>Created on {{ campaign.createdAt | date:'MMMM d, yyyy' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

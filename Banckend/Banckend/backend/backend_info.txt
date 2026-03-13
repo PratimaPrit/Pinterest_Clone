@@ -1,0 +1,610 @@
+╔══════════════════════════════════════════════════════════════════════════════╗
+║           PINTEREST BACKEND - FRONTEND DEVELOPMENT GUIDE                     ║
+║           For Angular (TypeScript), HTML, Bootstrap                          ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+================================================================================
+                              ARCHITECTURE OVERVIEW
+================================================================================
+
+┌─────────────────────────────────────────────────────────────────────────────┐
+│  API GATEWAY (PORT 8080) - Single Entry Point for Frontend                  │
+│  All API calls go through: http://localhost:8080/api/...                    │
+└─────────────────────────────────────────────────────────────────────────────┘
+                                    │
+         ┌──────────────┬──────────┴──────────┬───────────────┐
+         ▼              ▼                     ▼               ▼
+  ┌─────────────┐ ┌─────────────┐ ┌─────────────┐ ┌─────────────┐
+  │   USER      │ │  CONTENT    │ │  BUSINESS   │ │COLLABORATION│
+  │  SERVICE    │ │  SERVICE    │ │  SERVICE    │ │  SERVICE    │
+  │  Port 8081  │ │  Port 8082  │ │  Port 8084  │ │  Port 8085  │
+  └─────────────┘ └─────────────┘ └─────────────┘ └─────────────┘
+
+
+================================================================================
+                           GATEWAY ROUTING (Important!)
+================================================================================
+
+Frontend should call these routes via Gateway (http://localhost:8080):
+
+┌──────────────────────────┬────────────────────────────────────────────────────┐
+│ GATEWAY PATH             │ ROUTES TO                                          │
+├──────────────────────────┼────────────────────────────────────────────────────┤
+│ /api/users/**            │ User Service (auth, profiles)                      │
+│ /api/pins/**             │ Content Service (pins)                             │
+│ /api/boards/**           │ Content Service (boards)                           │
+│ /api/business/**         │ Business Service                                   │
+│ /api/ads/**              │ Business Service (ads)                             │
+│ /api/collaboration/**    │ Collaboration Service                              │
+└──────────────────────────┴────────────────────────────────────────────────────┘
+
+
+================================================================================
+                       AUTHENTICATION (IMPORTANT FOR ANGULAR)
+================================================================================
+
+■ JWT Bearer Token Authentication
+  - After login, store token in localStorage/sessionStorage
+  - Include in all requests: Authorization: Bearer <token>
+
+■ Angular HttpInterceptor Setup (Recommended):
+  ------------------------------------------------------------------
+  @Injectable()
+  export class AuthInterceptor implements HttpInterceptor {
+    intercept(req: HttpRequest<any>, next: HttpHandler) {
+      const token = localStorage.getItem('accessToken');
+      if (token) {
+        req = req.clone({
+          setHeaders: { Authorization: `Bearer ${token}` }
+        });
+      }
+      return next.handle(req);
+    }
+  }
+  ------------------------------------------------------------------
+
+■ Token Response Structure:
+  {
+    "accessToken": "eyJhbGciOi...",
+    "refreshToken": "eyJhbGciOi...",
+    "tokenType": "Bearer",
+    "expiresIn": 3600000,
+    "userId": 1,
+    "username": "john_doe",
+    "email": "john@example.com",
+    "role": "USER"
+  }
+
+
+================================================================================
+                         STANDARD RESPONSE FORMATS
+================================================================================
+
+■ SUCCESS RESPONSE:
+  {
+    "success": true,
+    "message": "Optional message",
+    "data": { ... }
+  }
+
+■ ERROR RESPONSE:
+  {
+    "success": false,
+    "message": "Error description",
+    "errors": ["detail1", "detail2"],
+    "timestamp": "2026-01-21T12:00:00"
+  }
+
+■ PAGINATED RESPONSE:
+  {
+    "success": true,
+    "data": {
+      "content": [...],
+      "page": 0,
+      "size": 20,
+      "totalElements": 100,
+      "totalPages": 5
+    }
+  }
+
+■ Angular Interface Suggestions:
+  ------------------------------------------------------------------
+  export interface ApiResponse<T> {
+    success: boolean;
+    message?: string;
+    data?: T;
+    errors?: string[];
+    timestamp?: string;
+  }
+
+  export interface PageResponse<T> {
+    content: T[];
+    page: number;
+    size: number;
+    totalElements: number;
+    totalPages: number;
+  }
+  ------------------------------------------------------------------
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                       1. USER SERVICE APIs                                    ║
+║                       Base Path: /api/users                                   ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+--------------------------------------------------------------------------------
+1.1 AUTHENTICATION ENDPOINTS (No Auth Required)
+--------------------------------------------------------------------------------
+
+│ ENDPOINT                  │ METHOD │ AUTH  │ DESCRIPTION                     │
+├───────────────────────────┼────────┼───────┼─────────────────────────────────┤
+│ /api/users/register       │ POST   │ No    │ Register new user               │
+│ /api/users/login          │ POST   │ No    │ Login and get JWT token         │
+│ /api/users/forgot-password│ POST   │ No    │ Request password reset          │
+│ /api/users/reset-password │ POST   │ No    │ Reset password with token       │
+│ /api/users/logout         │ POST   │ Yes   │ Logout user                     │
+
+■ REGISTER - POST /api/users/register
+  Request Body:
+  {
+    "username": "john_doe",           // Required, 3-50 chars
+    "email": "john@example.com",      // Required, valid email
+    "password": "password123",        // Required, 8-100 chars
+    "fullName": "John Doe"            // Optional
+  }
+
+■ LOGIN - POST /api/users/login
+  Request Body:
+  {
+    "usernameOrEmail": "john_doe",    // Required (username OR email)
+    "password": "password123"         // Required
+  }
+  Response: See Token Response Structure above
+
+■ FORGOT PASSWORD - POST /api/users/forgot-password
+  Request Body: { "emailOrMobile": "john@example.com" }
+
+■ RESET PASSWORD - POST /api/users/reset-password
+  Request Body:
+  {
+    "token": "reset-token-from-email",
+    "newPassword": "newpassword123",
+    "confirmPassword": "newpassword123"
+  }
+
+--------------------------------------------------------------------------------
+1.2 USER PROFILE ENDPOINTS (Auth Required)
+--------------------------------------------------------------------------------
+
+│ ENDPOINT                      │ METHOD │ DESCRIPTION                        │
+├───────────────────────────────┼────────┼────────────────────────────────────┤
+│ /api/users/{id}               │ GET    │ Get user by ID                     │
+│ /api/users/username/{username}│ GET    │ Get user by username               │
+│ /api/users/{id}               │ PUT    │ Update user profile                │
+
+■ UPDATE PROFILE - PUT /api/users/{id}
+  Request Body:
+  {
+    "fullName": "John Updated",
+    "bio": "My new bio",
+    "profileImageUrl": "https://example.com/image.jpg"
+  }
+
+■ User DTO Interface:
+  ------------------------------------------------------------------
+  export interface UserDTO {
+    id: number;
+    username: string;
+    email: string;
+    fullName?: string;
+    profileImageUrl?: string;
+    bio?: string;
+    role: 'USER' | 'ADMIN' | 'BUSINESS';
+    createdAt: string;
+  }
+  ------------------------------------------------------------------
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                       2. CONTENT SERVICE APIs                                 ║
+║                       Base Paths: /api/boards, /api/pins                      ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+--------------------------------------------------------------------------------
+2.1 BOARD ENDPOINTS
+--------------------------------------------------------------------------------
+
+│ ENDPOINT                          │ METHOD │ DESCRIPTION                   │
+├───────────────────────────────────┼────────┼───────────────────────────────┤
+│ /api/boards                       │ POST   │ Create new board              │
+│ /api/boards/{id}                  │ GET    │ Get board by ID               │
+│ /api/boards/user/{userId}         │ GET    │ Get user's boards (paginated) │
+│ /api/boards/user/{userId}/public  │ GET    │ Get public boards only        │
+│ /api/boards/{id}                  │ PUT    │ Update board                  │
+│ /api/boards/{id}                  │ DELETE │ Delete board                  │
+│ /api/boards/reorder               │ POST   │ Reorder boards                │
+
+■ CREATE BOARD - POST /api/boards
+  Request Body:
+  {
+    "name": "My Travel Board",        // Required, max 255 chars
+    "description": "Places to visit", // Optional, max 1000 chars
+    "coverImageUrl": "https://...",   // Optional
+    "isPrivate": false,               // Optional, default false
+    "isCollaborative": false          // Optional, default false
+  }
+
+■ Board DTO Interface:
+  ------------------------------------------------------------------
+  export interface BoardDTO {
+    id: number;
+    name: string;
+    description?: string;
+    userId: number;
+    coverImageUrl?: string;
+    isPrivate: boolean;
+    isCollaborative: boolean;
+    pinCount: number;
+    createdAt: string;
+  }
+  ------------------------------------------------------------------
+
+■ Query Parameters for Pagination:
+  ?page=0&size=20
+
+--------------------------------------------------------------------------------
+2.2 PIN ENDPOINTS
+--------------------------------------------------------------------------------
+
+│ ENDPOINT                    │ METHOD │ DESCRIPTION                        │
+├─────────────────────────────┼────────┼────────────────────────────────────┤
+│ /api/pins                   │ POST   │ Create new pin                     │
+│ /api/pins/{id}              │ GET    │ Get pin by ID                      │
+│ /api/pins/user/{userId}     │ GET    │ Get user's pins (paginated)        │
+│ /api/pins/board/{boardId}   │ GET    │ Get pins in a board (paginated)    │
+│ /api/pins/drafts            │ GET    │ Get user's draft pins              │
+│ /api/pins/feed              │ GET    │ Get public feed (paginated)        │
+│ /api/pins/{id}              │ PUT    │ Update pin                         │
+│ /api/pins/{id}              │ DELETE │ Delete pin                         │
+
+■ CREATE PIN - POST /api/pins
+  Request Body:
+  {
+    "boardId": 1,                     // Required
+    "title": "Beautiful Sunset",      // Required, max 255 chars
+    "description": "A sunset photo",  // Optional, max 2000 chars
+    "imageUrl": "https://...",        // Optional
+    "videoUrl": "https://...",        // Optional
+    "sourceUrl": "https://...",       // Optional
+    "altText": "Sunset over ocean",   // Optional
+    "attribution": "Photo by John",   // Optional
+    "isDraft": false,                 // Optional
+    "keywords": ["sunset", "nature"]  // Optional
+  }
+
+■ Pin DTO Interface:
+  ------------------------------------------------------------------
+  export interface PinDTO {
+    id: number;
+    boardId: number;
+    userId: number;
+    title: string;
+    description?: string;
+    imageUrl?: string;
+    videoUrl?: string;
+    sourceUrl?: string;
+    altText?: string;
+    attribution?: string;
+    isDraft: boolean;
+    keywords?: string[];
+    createdAt: string;
+    updatedAt?: string;
+  }
+  ------------------------------------------------------------------
+
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                       4. BUSINESS SERVICE APIs                                ║
+║                       Base Paths: /api/business, /api/ads                     ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+--------------------------------------------------------------------------------
+4.1 BUSINESS PROFILE ENDPOINTS
+--------------------------------------------------------------------------------
+
+│ ENDPOINT                           │ METHOD │ DESCRIPTION                  │
+├────────────────────────────────────┼────────┼──────────────────────────────┤
+│ /api/business/profile              │ POST   │ Create business profile      │
+│ /api/business/profile/{id}         │ GET    │ Get business profile by ID   │
+│ /api/business/profile/user/{userId}│ GET    │ Get profile by user ID       │
+│ /api/business/profile              │ PUT    │ Update business profile      │
+│ /api/business/search               │ GET    │ Search business profiles     │
+│ /api/business/{id}/follow          │ POST   │ Follow a business            │
+│ /api/business/{id}/follow          │ DELETE │ Unfollow a business          │
+│ /api/business/{id}/followers       │ GET    │ Get business followers       │
+
+■ CREATE BUSINESS PROFILE - POST /api/business/profile
+  Request Body:
+  {
+    "businessName": "My Company",       // Required, max 255 chars
+    "businessType": "RETAIL",           // Optional
+    "description": "Company desc",      // Optional, max 2000 chars
+    "websiteUrl": "https://...",        // Optional
+    "contactEmail": "contact@...",      // Optional
+    "contactPhone": "+1234567890",      // Optional
+    "logoUrl": "https://...",           // Optional
+    "coverImageUrl": "https://...",     // Optional
+    "showcaseBoardIds": [1, 2, 3]       // Optional
+  }
+
+■ Business Profile Interface:
+  ------------------------------------------------------------------
+  export interface BusinessProfileDTO {
+    id: number;
+    userId: number;
+    businessName: string;
+    businessType?: string;
+    description?: string;
+    websiteUrl?: string;
+    contactEmail?: string;
+    contactPhone?: string;
+    logoUrl?: string;
+    coverImageUrl?: string;
+    verified: boolean;
+    createdAt: string;
+  }
+  ------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+4.2 CAMPAIGN ENDPOINTS
+--------------------------------------------------------------------------------
+
+│ ENDPOINT                           │ METHOD │ DESCRIPTION                  │
+├────────────────────────────────────┼────────┼──────────────────────────────┤
+│ /api/business/campaign             │ POST   │ Create campaign              │
+│ /api/business/campaigns            │ GET    │ Get user's campaigns         │
+│ /api/business/campaign/{id}        │ GET    │ Get campaign by ID           │
+│ /api/business/campaign/{id}/status │ PUT    │ Update campaign status       │
+
+■ CREATE CAMPAIGN - POST /api/business/campaign
+  Request Body:
+  {
+    "name": "Summer Sale Campaign",     // Required
+    "description": "Campaign desc",     // Optional
+    "objective": "BRAND_AWARENESS",     // Required: BRAND_AWARENESS, TRAFFIC,
+                                        //           CONVERSIONS, VIDEO_VIEWS,
+                                        //           APP_INSTALLS
+    "budget": 1000.00,                  // Optional
+    "dailyBudget": 50.00,               // Optional
+    "startDate": "2026-02-01T00:00:00", // Optional
+    "endDate": "2026-02-28T23:59:59",   // Optional
+    "targetAudience": "18-35 yrs"       // Optional
+  }
+
+■ Campaign Status Values: DRAFT, ACTIVE, PAUSED, COMPLETED, CANCELLED
+
+■ Campaign Interface:
+  ------------------------------------------------------------------
+  export interface CampaignDTO {
+    id: number;
+    name: string;
+    description?: string;
+    objective: CampaignObjective;
+    status: CampaignStatus;
+    budget?: number;
+    dailyBudget?: number;
+    startDate?: string;
+    endDate?: string;
+    targetAudience?: string;
+    createdAt: string;
+  }
+
+  type CampaignObjective = 'BRAND_AWARENESS' | 'TRAFFIC' | 'CONVERSIONS' |
+                           'VIDEO_VIEWS' | 'APP_INSTALLS';
+  type CampaignStatus = 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'COMPLETED' | 'CANCELLED';
+  ------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+4.3 ADS ENDPOINTS
+--------------------------------------------------------------------------------
+
+│ ENDPOINT                  │ METHOD │ DESCRIPTION                           │
+├───────────────────────────┼────────┼───────────────────────────────────────┤
+│ /api/ads/sponsored-pins   │ GET    │ Get sponsored pins                    │
+│ /api/ads/targeted         │ GET    │ Get targeted ads                      │
+│ /api/ads/{id}/interact    │ POST   │ Record ad interaction (CLICK/SAVE)    │
+
+■ GET TARGETED ADS:
+  Query Params: ?audience=18-35&page=0&size=10
+
+■ RECORD INTERACTION:
+  Query Params: ?type=CLICK (or SAVE)
+
+
+╔══════════════════════════════════════════════════════════════════════════════╗
+║                       5. COLLABORATION SERVICE APIs                           ║
+║                       Base Path: /api/collaboration                           ║
+╚══════════════════════════════════════════════════════════════════════════════╝
+
+--------------------------------------------------------------------------------
+5.1 FOLLOW ENDPOINTS
+--------------------------------------------------------------------------------
+
+│ ENDPOINT                                        │ METHOD │ DESCRIPTION       │
+├─────────────────────────────────────────────────┼────────┼───────────────────┤
+│ /api/collaboration/users/{userId}/follow        │ POST   │ Follow user       │
+│ /api/collaboration/users/{userId}/follow        │ DELETE │ Unfollow user     │
+│ /api/collaboration/users/{userId}/followers     │ GET    │ Get followers     │
+│ /api/collaboration/users/{userId}/following     │ GET    │ Get following     │
+│ /api/collaboration/users/{id}/is-following/{tid}│ GET    │ Check if following│
+│ /api/collaboration/users/{userId}/followers/count│ GET   │ Get followers count│
+│ /api/collaboration/users/{userId}/following/count│ GET   │ Get following count│
+
+--------------------------------------------------------------------------------
+5.2 INVITATION ENDPOINTS
+--------------------------------------------------------------------------------
+
+│ ENDPOINT                                    │ METHOD │ DESCRIPTION           │
+├─────────────────────────────────────────────┼────────┼───────────────────────┤
+│ /api/collaboration/invitations              │ POST   │ Send invitation       │
+│ /api/collaboration/invitations              │ GET    │ Get pending invites   │
+│ /api/collaboration/invitations/type/{type}  │ GET    │ Get invites by type   │
+│ /api/collaboration/invitations/sent         │ GET    │ Get sent invitations  │
+│ /api/collaboration/invitations/{id}         │ GET    │ Get invite by ID      │
+│ /api/collaboration/invitations/{id}/accept  │ POST   │ Accept invitation     │
+│ /api/collaboration/invitations/{id}/decline │ POST   │ Decline invitation    │
+│ /api/collaboration/invitations/{id}/ignore  │ POST   │ Ignore invitation     │
+
+■ SEND INVITATION - POST /api/collaboration/invitations
+  Request Body:
+  {
+    "receiverId": 2,
+    "type": "BOARD_COLLABORATION",    // or "CONNECTION"
+    "boardId": 1,                     // Required for BOARD_COLLABORATION
+    "message": "Join my board!"       // Optional
+  }
+
+■ Invitation Interface:
+  ------------------------------------------------------------------
+  export interface InvitationDTO {
+    id: number;
+    senderId: number;
+    receiverId: number;
+    type: 'BOARD_COLLABORATION' | 'CONNECTION';
+    boardId?: number;
+    message?: string;
+    status: 'PENDING' | 'ACCEPTED' | 'DECLINED' | 'IGNORED';
+    createdAt: string;
+  }
+  ------------------------------------------------------------------
+
+--------------------------------------------------------------------------------
+5.3 BOARD COLLABORATION ENDPOINTS
+--------------------------------------------------------------------------------
+
+│ ENDPOINT                                             │ METHOD │ DESCRIPTION     │
+├──────────────────────────────────────────────────────┼────────┼─────────────────┤
+│ /api/collaboration/boards/{boardId}/owner            │ POST   │ Add board owner │
+│ /api/collaboration/boards/{boardId}/collaborators    │ POST   │ Add collaborator│
+│ /api/collaboration/boards/{boardId}/collaborators    │ GET    │ Get collaborators│
+│ /api/collaboration/boards/{boardId}/collaborators/{userId}│ DELETE │ Remove collab │
+│ /api/collaboration/boards/{boardId}/collaborators/{userId}│ PUT    │ Update role   │
+│ /api/collaboration/boards/{boardId}/access           │ GET    │ Check access    │
+│ /api/collaboration/boards/{boardId}/can-edit         │ GET    │ Check edit perm │
+│ /api/collaboration/boards/{boardId}/role             │ GET    │ Get user's role │
+│ /api/collaboration/boards/collaborating              │ GET    │ Get collab boards│
+│ /api/collaboration/boards/invitations/{id}/accept    │ POST   │ Accept board invite│
+
+■ ADD COLLABORATOR - POST /api/collaboration/boards/{boardId}/collaborators
+  Request Body: { "userId": 2, "role": "EDITOR" }  // EDITOR or VIEWER
+
+■ Collaborator Role: "OWNER" | "EDITOR" | "VIEWER"
+
+--------------------------------------------------------------------------------
+5.4 BLOCK & REPORT ENDPOINTS
+--------------------------------------------------------------------------------
+
+│ ENDPOINT                                      │ METHOD │ DESCRIPTION         │
+├───────────────────────────────────────────────┼────────┼─────────────────────┤
+│ /api/collaboration/users/{userId}/block       │ POST   │ Block user          │
+│ /api/collaboration/users/{userId}/block       │ DELETE │ Unblock user        │
+│ /api/collaboration/users/{userId}/is-blocked  │ GET    │ Check if blocked    │
+│ /api/collaboration/blocked                    │ GET    │ Get blocked users   │
+│ /api/collaboration/users/{userId}/report      │ POST   │ Report user         │
+│ /api/collaboration/reports                    │ GET    │ Get my reports      │
+
+■ REPORT USER - POST /api/collaboration/users/{userId}/report
+  Request Body:
+  {
+    "reason": "SPAM",                 // SPAM, HARASSMENT, INAPPROPRIATE, OTHER
+    "description": "Sending spam messages"
+  }
+
+
+================================================================================
+                         HTTP STATUS CODES REFERENCE
+================================================================================
+
+│ Code │ Meaning            │ When to Expect                              │
+├──────┼────────────────────┼─────────────────────────────────────────────┤
+│ 200  │ OK                 │ Successful GET, PUT, DELETE                 │
+│ 201  │ Created            │ Successful POST (resource created)          │
+│ 400  │ Bad Request        │ Validation errors, malformed request        │
+│ 401  │ Unauthorized       │ Missing or invalid authentication           │
+│ 403  │ Forbidden          │ Insufficient permissions                    │
+│ 404  │ Not Found          │ Resource not found                          │
+│ 409  │ Conflict           │ Duplicate resource (username exists, etc.)  │
+│ 500  │ Internal Error     │ Server error                                │
+
+
+================================================================================
+                       ANGULAR SERVICE TEMPLATE
+================================================================================
+
+Example Angular Service for API calls:
+
+------------------------------------------------------------------
+import { Injectable } from '@angular/core';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable } from 'rxjs';
+import { ApiResponse, PageResponse } from './models';
+
+@Injectable({ providedIn: 'root' })
+export class ApiService {
+  private baseUrl = 'http://localhost:8080/api';
+
+  constructor(private http: HttpClient) {}
+
+  // User Service
+  register(data: any): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.baseUrl}/users/register`, data);
+  }
+
+  login(data: any): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.baseUrl}/users/login`, data);
+  }
+
+  // Content Service
+  createBoard(data: any): Observable<ApiResponse<any>> {
+    return this.http.post<ApiResponse<any>>(`${this.baseUrl}/boards`, data);
+  }
+
+  getBoards(userId: number, page = 0, size = 20): Observable<ApiResponse<PageResponse<any>>> {
+    const params = new HttpParams().set('page', page).set('size', size);
+    return this.http.get<ApiResponse<PageResponse<any>>>(
+      `${this.baseUrl}/boards/user/${userId}`, { params }
+    );
+  }
+
+
+}
+------------------------------------------------------------------
+
+
+================================================================================
+                         SWAGGER UI DOCUMENTATION URLS
+================================================================================
+
+Interactive API Testing (when services are running):
+
+• User Service:          http://localhost:8081/swagger-ui.html
+• Content Service:       http://localhost:8082/swagger-ui.html
+• Business Service:      http://localhost:8084/swagger-ui.html
+• Collaboration Service: http://localhost:8085/swagger-ui.html
+
+
+================================================================================
+                         CORS CONFIGURATION
+================================================================================
+
+CORS is configured to allow all origins (*).
+All HTTP methods (GET, POST, PUT, DELETE, OPTIONS) are allowed.
+All headers are allowed.
+
+No additional CORS setup needed in Angular dev server.
+
+
+================================================================================
+                              END OF DOCUMENTATION
+================================================================================

@@ -1,0 +1,122 @@
+<div class="board-detail-container" *ngIf="board">
+    <!-- Board Header -->
+    <div class="board-header text-center">
+        <!-- Cover Image -->
+        <div class="cover-image-wrapper mb-4">
+            <div class="cover-image" *ngIf="board.coverImageUrl">
+                <img [src]="board.coverImageUrl" alt="Board cover">
+            </div>
+            <div class="cover-placeholder" *ngIf="!board.coverImageUrl">
+                <i class="bi bi-collection"></i>
+            </div>
+        </div>
+        
+        <h1 class="board-title fw-bold">{{ board.name }}</h1>
+        <p class="board-description text-muted" *ngIf="board.description">{{ board.description }}</p>
+        
+        <div class="board-meta text-muted mb-4">
+            <span *ngIf="board.isPrivate" class="badge bg-dark me-2">
+                <i class="bi bi-lock-fill me-1"></i>Secret
+            </span>
+            <span class="pin-count">
+                <i class="bi bi-pin-angle me-1"></i>{{ board.pinsCount || board.pinCount || pins.length }} Pins
+            </span>
+        </div>
+        
+        <div class="board-actions d-flex justify-content-center gap-2 flex-wrap" *ngIf="canEdit">
+            <button class="btn btn-light btn-action rounded-pill fw-semibold">
+                <i class="bi bi-grid-3x3-gap me-2"></i>Organize
+            </button>
+            <a class="btn btn-danger btn-action rounded-pill fw-semibold" routerLink="/pin/create" [queryParams]="{boardId: boardId}">
+                <i class="bi bi-plus-lg me-2"></i>Add Pin
+            </a>
+            <button class="btn btn-light btn-action rounded-pill fw-semibold" (click)="inviteCollaborator()">
+                <i class="bi bi-person-plus me-2"></i>Invite
+            </button>
+            <button *ngIf="isOwner" class="btn btn-light btn-action btn-delete rounded-pill" (click)="deleteBoard()">
+                <i class="bi bi-trash"></i>
+            </button>
+        </div>
+    </div>
+
+    <!-- Pins Section -->
+    <div class="pins-section" *ngIf="canEdit || pins.length > 0">
+        <div class="add-pin-grid" *ngIf="canEdit">
+            <div class="add-pin-card" routerLink="/pin/create" [queryParams]="{boardId: boardId}">
+                <div class="add-pin-content">
+                    <div class="add-icon">
+                        <i class="bi bi-plus-lg"></i>
+                    </div>
+                    <span class="add-label">Add Pin</span>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Existing Pins -->
+        <app-masonry-grid [pins]="pins"></app-masonry-grid>
+    </div>
+
+    <!-- Empty State for Viewers -->
+    <div *ngIf="pins.length === 0 && !canEdit" class="empty-state text-center py-5">
+        <div class="empty-icon mx-auto mb-4">
+            <i class="bi bi-pin-angle"></i>
+        </div>
+        <h4 class="fw-bold mb-2">No pins yet</h4>
+        <p class="text-muted">There aren't any Pins on this board yet</p>
+    </div>
+
+    <!-- Empty State for Owner -->
+    <div *ngIf="pins.length === 0 && canEdit" class="empty-owner-state text-center py-4">
+        <p class="text-muted mb-0">Start adding pins to your board!</p>
+    </div>
+</div>
+
+<!-- Invite Collaborator Modal -->
+<div class="modal-backdrop" *ngIf="showInviteModal" (click)="closeInviteModal()"></div>
+<div class="invite-modal" *ngIf="showInviteModal">
+    <div class="modal-card">
+        <div class="modal-header d-flex justify-content-between align-items-center mb-4">
+            <h5 class="modal-title fw-bold mb-0">
+                <i class="bi bi-person-plus me-2 text-danger"></i>Invite Collaborator
+            </h5>
+            <button type="button" class="btn-close-custom" (click)="closeInviteModal()">
+                <i class="bi bi-x-lg"></i>
+            </button>
+        </div>
+        <div class="modal-body">
+            <p class="text-muted mb-4">Select someone from your following list to invite:</p>
+
+            <!-- Loading -->
+            <div *ngIf="loadingFollowing" class="loading-state text-center py-5">
+                <div class="spinner-border text-danger" role="status"></div>
+                <p class="mt-3 text-muted">Loading your following...</p>
+            </div>
+
+            <!-- Following List -->
+            <div class="following-list" *ngIf="!loadingFollowing">
+                <div class="user-item" *ngFor="let user of followingUsers" (click)="sendInvitationToUser(user)">
+                    <div class="user-avatar">
+                        <img *ngIf="user.profileImage" [src]="user.profileImage" alt="Profile">
+                        <div *ngIf="!user.profileImage" class="avatar-placeholder">
+                            {{ user.username.charAt(0).toUpperCase() }}
+                        </div>
+                    </div>
+                    <div class="user-info">
+                        <p class="user-name mb-0 fw-bold">{{ user.fullName || user.username }}</p>
+                        <small class="user-handle text-muted">@{{ user.username }}</small>
+                    </div>
+                    <i class="bi bi-chevron-right text-muted"></i>
+                </div>
+
+                <!-- Empty State -->
+                <div *ngIf="followingUsers.length === 0" class="empty-following text-center py-5">
+                    <div class="empty-icon-small mx-auto mb-3">
+                        <i class="bi bi-people"></i>
+                    </div>
+                    <p class="fw-medium mb-1">You're not following anyone yet</p>
+                    <small class="text-muted">Follow users to invite them to your boards</small>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

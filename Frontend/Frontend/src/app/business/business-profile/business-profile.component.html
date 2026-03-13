@@ -1,0 +1,206 @@
+<div class="business-profile-container">
+    <div class="container py-4">
+        <!-- Business Profile Banner -->
+        <div class="business-type-banner text-center mb-4">
+            <span class="badge business-type-badge shadow-sm">
+                <i class="bi bi-briefcase-fill me-2"></i>BUSINESS ACCOUNT
+            </span>
+        </div>
+
+        <!-- Loading State -->
+        <div *ngIf="loading" class="text-center py-5">
+            <div class="spinner-border text-primary spinner-border-lg" style="width: 3rem; height: 3rem;" role="status">
+                <span class="visually-hidden">Loading...</span>
+            </div>
+            <p class="text-muted mt-3">Loading business profile...</p>
+        </div>
+
+        <!-- Error State -->
+        <div *ngIf="error && !loading" class="alert alert-danger d-flex align-items-center justify-content-center shadow-sm">
+            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+            {{ error }}
+        </div>
+
+        <!-- Business Profile -->
+        <div *ngIf="businessProfile && !loading">
+            <!-- Cover Image -->
+            <div class="business-cover position-relative mb-5">
+                <div class="cover-image"
+                    [style.backgroundImage]="businessProfile.coverImageUrl ? 'url(' + businessProfile.coverImageUrl + ')' : 'linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%)'">
+                    <!-- Business watermark overlay -->
+                    <div class="business-watermark">
+                        <i class="bi bi-briefcase"></i>
+                    </div>
+                </div>
+
+                <!-- Logo -->
+                <div class="logo-container">
+                    <div class="business-logo">
+                        <img *ngIf="businessProfile.logoUrl" [src]="businessProfile.logoUrl"
+                            [alt]="businessProfile.businessName">
+                        <i *ngIf="!businessProfile.logoUrl" class="bi bi-building"></i>
+                    </div>
+                    <!-- Verified checkmark on logo -->
+                    <div *ngIf="businessProfile.verified" class="verified-badge-logo">
+                        <i class="bi bi-patch-check-fill"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Business Info -->
+            <div class="text-center mb-5 business-info-section">
+                <div class="d-flex align-items-center justify-content-center flex-wrap gap-2 mb-3">
+                    <h2 class="mb-0 fw-bold">{{ businessProfile.businessName }}</h2>
+                    <span *ngIf="businessProfile.verified" class="badge bg-primary verified-pill shadow-sm">
+                        <i class="bi bi-patch-check-fill me-1"></i>Verified Business
+                    </span>
+                </div>
+                
+                <!-- Business Type Tag -->
+                <div *ngIf="businessProfile.businessType" class="business-type-tag mb-3">
+                    <i class="bi bi-tag-fill me-1"></i>{{ businessProfile.businessType }}
+                </div>
+
+                <p *ngIf="businessProfile.description" class="lead mb-4 text-muted mx-auto" style="max-width: 600px;">
+                    {{ businessProfile.description }}
+                </p>
+
+                <div class="d-flex flex-wrap justify-content-center gap-3 mb-4">
+                    <a *ngIf="businessProfile.websiteUrl" [href]="businessProfile.websiteUrl" target="_blank"
+                        class="text-decoration-none business-link">
+                        <i class="bi bi-globe me-1"></i>Website
+                    </a>
+                    <span *ngIf="businessProfile.contactEmail" class="business-contact">
+                        <i class="bi bi-envelope me-1"></i>{{ businessProfile.contactEmail }}
+                    </span>
+                    <span *ngIf="businessProfile.contactPhone" class="business-contact">
+                        <i class="bi bi-telephone me-1"></i>{{ businessProfile.contactPhone }}
+                    </span>
+                </div>
+
+                <div class="followers-count mb-4">
+                    <strong class="fs-4">{{ followersCount }}</strong>
+                    <span class="text-muted ms-1">followers</span>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="d-flex justify-content-center gap-3">
+                    <button *ngIf="!isOwnBusiness" class="btn btn-lg px-4 rounded-pill" 
+                        [class.btn-follow]="!isFollowing"
+                        [class.btn-following]="isFollowing" 
+                        (click)="toggleFollow()">
+                        <i class="bi me-1" [class.bi-plus-lg]="!isFollowing" [class.bi-check-lg]="isFollowing"></i>
+                        {{ isFollowing ? 'Following' : 'Follow' }}
+                    </button>
+                    <button *ngIf="isOwnBusiness" class="btn btn-outline-primary btn-lg px-4 rounded-pill" (click)="toggleEdit()">
+                        <i class="bi me-1" [class.bi-pencil]="!isEditing" [class.bi-x-lg]="isEditing"></i>
+                        {{ isEditing ? 'Cancel' : 'Edit Profile' }}
+                    </button>
+                </div>
+            </div>
+
+            <!-- Edit Form -->
+            <div *ngIf="isEditing && isOwnBusiness" class="card shadow border-0 mb-5 edit-form-card">
+                <div class="card-body p-4">
+                    <h5 class="card-title mb-4 fw-bold">
+                        <i class="bi bi-pencil-square me-2 text-primary"></i>Edit Business Profile
+                    </h5>
+                    <div class="row g-3">
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Business Name</label>
+                            <input type="text" class="form-control rounded-3" [(ngModel)]="editForm.businessName">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Business Type</label>
+                            <select class="form-select rounded-3" [(ngModel)]="editForm.businessType">
+                                <option value="">Select type...</option>
+                                <option value="RETAIL">Retail</option>
+                                <option value="FOOD_BEVERAGE">Food & Beverage</option>
+                                <option value="FASHION">Fashion</option>
+                                <option value="TECHNOLOGY">Technology</option>
+                                <option value="HEALTHCARE">Healthcare</option>
+                                <option value="EDUCATION">Education</option>
+                                <option value="ENTERTAINMENT">Entertainment</option>
+                                <option value="OTHER">Other</option>
+                            </select>
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Description</label>
+                            <textarea class="form-control rounded-3" rows="3" [(ngModel)]="editForm.description"></textarea>
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Website URL</label>
+                            <input type="url" class="form-control rounded-3" [(ngModel)]="editForm.websiteUrl"
+                                placeholder="https://...">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Contact Email</label>
+                            <input type="email" class="form-control rounded-3" [(ngModel)]="editForm.contactEmail">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Contact Phone</label>
+                            <input type="tel" class="form-control rounded-3" [(ngModel)]="editForm.contactPhone">
+                        </div>
+                        <div class="col-md-6">
+                            <label class="form-label fw-semibold">Logo URL</label>
+                            <input type="url" class="form-control rounded-3" [(ngModel)]="editForm.logoUrl">
+                        </div>
+                        <div class="col-12">
+                            <label class="form-label fw-semibold">Showcase Boards</label>
+                            <div class="d-flex flex-wrap gap-2">
+                                <div *ngFor="let board of boards" class="form-check form-check-inline board-select-item"
+                                    (click)="toggleShowcaseBoard(board.id)" [class.selected]="isShowcase(board.id)">
+                                    <i class="bi" [class.bi-check-circle-fill]="isShowcase(board.id)"
+                                        [class.bi-circle]="!isShowcase(board.id)"></i>
+                                    {{ board.name }}
+                                </div>
+                            </div>
+                        </div>
+                        <div class="col-12 text-end mt-4">
+                            <button class="btn btn-primary btn-lg rounded-pill px-4" (click)="saveProfile()">
+                                <i class="bi bi-check2-circle me-2"></i>Save Changes
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Showcase Boards -->
+            <div class="showcase-section mb-4">
+                <div class="showcase-header mb-4">
+                    <h4 class="mb-1 fw-bold">
+                        <i class="bi bi-star-fill text-warning me-2"></i>Showcase Boards
+                    </h4>
+                    <small class="text-muted">Featured collections from this business</small>
+                </div>
+                <div *ngIf="boards.length === 0" class="text-muted text-center py-5">
+                    <i class="bi bi-collection display-4 d-block mb-3 opacity-50"></i>
+                    No boards to display
+                </div>
+                <div class="row g-4">
+                    <div *ngFor="let board of boards" class="col-sm-6 col-md-4 col-lg-3">
+                        <div *ngIf="isShowcase(board.id) || !businessProfile.showcaseBoardIds?.length"
+                            class="card board-card showcase-board-card h-100" (click)="navigateToBoard(board.id)" style="cursor: pointer;">
+                            <div class="card-img-top board-cover"
+                                [style.backgroundImage]="board.coverImageUrl ? 'url(' + board.coverImageUrl + ')' : ''">
+                                <div *ngIf="isShowcase(board.id)" class="showcase-badge">
+                                    <i class="bi bi-star-fill text-warning"></i>
+                                </div>
+                                <i *ngIf="!board.coverImageUrl" class="bi bi-images text-muted"
+                                    style="font-size: 2rem;"></i>
+                            </div>
+                            <div class="card-body">
+                                <h6 class="card-title mb-1 fw-semibold">
+                                    {{ board.name }}
+                                    <i *ngIf="isShowcase(board.id)" class="bi bi-star-fill text-warning ms-1"
+                                        style="font-size: 0.8rem;"></i>
+                                </h6>
+                                <small class="text-muted">{{ board.pinsCount || board.pinCount || 0 }} pins</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

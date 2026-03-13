@@ -1,0 +1,158 @@
+<div class="create-business-container">
+    <div class="container py-4">
+        <div class="row justify-content-center">
+            <div class="col-lg-8 col-xl-7">
+                <div class="card shadow-lg border-0 create-business-card">
+                    <div class="card-body p-4 p-md-5">
+                        <!-- Header -->
+                        <div class="text-center mb-5">
+                            <div class="icon-wrapper mx-auto mb-4">
+                                <i class="bi bi-building"></i>
+                            </div>
+                            <h2 class="fw-bold mb-2">Create Your Business Profile</h2>
+                            <p class="text-muted mb-0">Set up your business on Pinterest to reach more customers</p>
+                        </div>
+
+                        <!-- Success Message -->
+                        <div *ngIf="success" class="alert alert-success d-flex align-items-center mb-4 shadow-sm">
+                            <i class="bi bi-check-circle-fill me-2 fs-5"></i>
+                            {{ success }}
+                        </div>
+
+                        <!-- Error Message -->
+                        <div *ngIf="error" class="alert alert-danger d-flex align-items-center mb-4 shadow-sm">
+                            <i class="bi bi-exclamation-triangle-fill me-2 fs-5"></i>
+                            {{ error }}
+                        </div>
+
+                        <!-- Form -->
+                        <form [formGroup]="businessForm" (ngSubmit)="onSubmit()">
+                            <!-- Business Name -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-shop me-2 text-primary"></i>Business Name <span class="text-danger">*</span>
+                                </label>
+                                <input type="text" class="form-control form-control-lg rounded-pill"
+                                    formControlName="businessName" placeholder="Your business name">
+                                <div *ngIf="businessForm.get('businessName')?.touched && businessForm.get('businessName')?.invalid"
+                                    class="text-danger small mt-2 ms-3">
+                                    <span *ngIf="businessForm.get('businessName')?.errors?.['required']">Business name is
+                                        required</span>
+                                    <span *ngIf="businessForm.get('businessName')?.errors?.['minlength']">Minimum 2
+                                        characters</span>
+                                </div>
+                            </div>
+
+                            <!-- Business Type -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-tags me-2 text-primary"></i>Business Type
+                                </label>
+                                <select class="form-select form-select-lg rounded-pill" formControlName="businessType">
+                                    <option value="">Select a type...</option>
+                                    <option *ngFor="let type of businessTypes" [value]="type.value">
+                                        {{ type.label }}
+                                    </option>
+                                </select>
+                            </div>
+
+                            <!-- Description -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-text-paragraph me-2 text-primary"></i>Description
+                                </label>
+                                <textarea class="form-control rounded-4" rows="4" formControlName="description"
+                                    placeholder="Tell customers about your business..."></textarea>
+                            </div>
+
+                            <div class="row g-3">
+                                <!-- Website -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="bi bi-globe me-2 text-primary"></i>Website URL
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text rounded-start-pill">
+                                            <i class="bi bi-link-45deg"></i>
+                                        </span>
+                                        <input type="url" class="form-control rounded-end-pill" formControlName="websiteUrl"
+                                            placeholder="https://...">
+                                    </div>
+                                </div>
+
+                                <!-- Contact Email -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="bi bi-envelope me-2 text-primary"></i>Contact Email
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text rounded-start-pill">
+                                            <i class="bi bi-at"></i>
+                                        </span>
+                                        <input type="email" class="form-control rounded-end-pill"
+                                            formControlName="contactEmail" placeholder="contact@business.com">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <!-- Contact Phone -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="bi bi-telephone me-2 text-primary"></i>Contact Phone
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text rounded-start-pill">
+                                            <i class="bi bi-phone"></i>
+                                        </span>
+                                        <input type="tel" class="form-control rounded-end-pill"
+                                            formControlName="contactPhone" placeholder="+1 234 567 890">
+                                    </div>
+                                </div>
+
+                                <!-- Logo URL -->
+                                <div class="col-md-6 mb-3">
+                                    <label class="form-label fw-semibold">
+                                        <i class="bi bi-image me-2 text-primary"></i>Logo URL
+                                    </label>
+                                    <div class="input-group">
+                                        <span class="input-group-text rounded-start-pill">
+                                            <i class="bi bi-person-badge"></i>
+                                        </span>
+                                        <input type="url" class="form-control rounded-end-pill" formControlName="logoUrl"
+                                            placeholder="https://...">
+                                    </div>
+                                </div>
+                            </div>
+
+                            <!-- Cover Image URL -->
+                            <div class="mb-4">
+                                <label class="form-label fw-semibold">
+                                    <i class="bi bi-card-image me-2 text-primary"></i>Cover Image URL
+                                </label>
+                                <div class="input-group">
+                                    <span class="input-group-text rounded-start-pill">
+                                        <i class="bi bi-image-alt"></i>
+                                    </span>
+                                    <input type="url" class="form-control rounded-end-pill" formControlName="coverImageUrl"
+                                        placeholder="https://... (recommended: 1200x400)">
+                                </div>
+                                <small class="text-muted ms-3">Recommended size: 1200x400 pixels</small>
+                            </div>
+
+                            <!-- Submit Button -->
+                            <div class="mt-5 pt-2">
+                                <button type="submit" class="btn btn-create btn-lg w-100 rounded-pill fw-bold py-3"
+                                    [disabled]="businessForm.invalid || loading">
+                                    <span *ngIf="loading" class="spinner-border spinner-border-sm me-2"></span>
+                                    <i *ngIf="!loading" class="bi bi-rocket-takeoff me-2"></i>
+                                    {{ loading ? 'Creating...' : 'Create Business Profile' }}
+                                </button>
+                            </div>
+                        </form>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

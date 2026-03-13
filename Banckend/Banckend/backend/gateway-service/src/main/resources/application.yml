@@ -1,0 +1,182 @@
+server:
+  port: 8080
+
+spring:
+  application:
+    name: gateway-service
+  cloud:
+    consul:
+      host: localhost
+      port: 8500
+      discovery:
+        service-name: ${spring.application.name}
+        health-check-path: /actuator/health
+        health-check-interval: 10s
+    gateway:
+      discovery:
+        locator:
+          enabled: true
+          lower-case-service-id: true
+      routes:
+        # User Service Routes
+        - id: user-service
+          uri: lb://user-service
+          predicates:
+            - Path=/api/users/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: userServiceCircuitBreaker
+                fallbackUri: forward:/fallback/users
+
+        # Content Service Routes
+        - id: content-service-pins
+          uri: lb://content-service
+          predicates:
+            - Path=/api/pins/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: contentServiceCircuitBreaker
+                fallbackUri: forward:/fallback/content
+
+        - id: content-service-boards
+          uri: lb://content-service
+          predicates:
+            - Path=/api/boards/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: contentServiceCircuitBreaker
+                fallbackUri: forward:/fallback/content
+
+        # Search Route (forwards to content-service)
+        - id: content-service-search
+          uri: lb://content-service
+          predicates:
+            - Path=/api/search/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: contentServiceCircuitBreaker
+                fallbackUri: forward:/fallback/content
+
+        # Business Service Routes
+        - id: business-service
+          uri: lb://business-service
+          predicates:
+            - Path=/api/business/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: businessServiceCircuitBreaker
+                fallbackUri: forward:/fallback/business
+
+        - id: ads-service
+          uri: lb://business-service
+          predicates:
+            - Path=/api/ads/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: businessServiceCircuitBreaker
+                fallbackUri: forward:/fallback/business
+
+        # Collaboration Service Routes
+        - id: collaboration-service
+          uri: lb://collaboration-service
+          predicates:
+            - Path=/api/collaboration/**
+          filters:
+            - StripPrefix=1
+            - name: CircuitBreaker
+              args:
+                name: collaborationServiceCircuitBreaker
+                fallbackUri: forward:/fallback/collaboration
+
+      default-filters:
+        - DedupeResponseHeader=Access-Control-Allow-Origin Access-Control-Allow-Credentials, RETAIN_FIRST
+
+      globalcors:
+        corsConfigurations:
+          '[/**]':
+            allowedOrigins:
+              - "http://localhost:4300" 
+              - "http://localhost:3000"
+            allowedMethods:
+              - GET
+              - POST
+              - PUT
+              - DELETE
+              - OPTIONS
+              - PATCH
+            allowedHeaders: "*"
+            allowCredentials: true
+            exposedHeaders:
+              - "Authorization"
+              - "Content-Type"
+
+# JWT Configuration
+jwt:
+  secret: cGludGVyZXN0LXNlY3JldC1rZXktZm9yLWp3dC10b2tlbi1nZW5lcmF0aW9uLWFuZC12YWxpZGF0aW9u
+
+# Resilience4j Circuit Breaker
+resilience4j:
+  circuitbreaker:
+    configs:
+      default:
+        slidingWindowSize: 10
+        minimumNumberOfCalls: 5
+        failureRateThreshold: 50
+        waitDurationInOpenState: 60s
+        permittedNumberOfCallsInHalfOpenState: 3
+        automaticTransitionFromOpenToHalfOpenEnabled: true
+    instances:
+      userServiceCircuitBreaker:
+        baseConfig: default
+      contentServiceCircuitBreaker:
+        baseConfig: default
+      businessServiceCircuitBreaker:
+        baseConfig: default
+      collaborationServiceCircuitBreaker:
+        baseConfig: default
+  timelimiter:
+    configs:
+      default:
+        timeoutDuration: 3s
+
+# Actuator
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info,gateway,circuitbreakers,metrics
+  health:
+    circuitbreakers:
+      enabled: true
+
+# Swagger
+springdoc:
+  swagger-ui:
+    path: /swagger-ui.html
+    urls:
+      - name: User Service
+        url: /api/users/api-docs
+      - name: Content Service
+        url: /api/pins/api-docs
+      - name: Business Service
+        url: /api/business/api-docs
+      - name: Collaboration Service
+        url: /api/collaboration/api-docs
+
+# Logging
+logging:
+  level:
+    org.springframework.cloud.gateway: DEBUG
+    com.pinterest.gateway: DEBUG

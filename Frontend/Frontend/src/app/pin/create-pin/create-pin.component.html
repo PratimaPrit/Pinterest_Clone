@@ -1,0 +1,169 @@
+<div class="create-pin-container">
+    <div class="card create-pin-card shadow-lg border-0">
+        <div class="card-body p-0 d-flex flex-wrap">
+            <!-- Left side: Image/Video Preview -->
+            <div class="preview-section">
+                <div *ngIf="!pinForm.get('imageUrl')?.value && !filePreviewUrl" class="preview-placeholder text-center text-muted">
+                    <div class="upload-icon-wrapper mb-3">
+                        <i class="bi bi-arrow-up-circle-fill"></i>
+                    </div>
+                    <p class="mb-0">Upload an image/video or paste URL to preview</p>
+                </div>
+                <img *ngIf="pinForm.get('imageUrl')?.value && !isVideo" [src]="pinForm.get('imageUrl')?.value"
+                    class="preview-image img-fluid rounded-4">
+                <video *ngIf="filePreviewUrl && isVideo" [src]="filePreviewUrl" 
+                    class="preview-video img-fluid rounded-4" controls></video>
+            </div>
+
+            <!-- Right side: Form -->
+            <div class="form-section flex-grow-1 p-4">
+                <form [formGroup]="pinForm" (ngSubmit)="onSubmit()">
+                    <!-- Header with Save Button -->
+                    <div class="d-flex justify-content-between align-items-center mb-4 flex-wrap gap-3">
+                        <div class="d-flex gap-4 flex-wrap">
+                            <div class="form-check custom-check">
+                                <input type="checkbox" class="form-check-input" id="isDraft" formControlName="isDraft">
+                                <label class="form-check-label" for="isDraft">Save as draft</label>
+                            </div>
+                            <div class="form-check custom-check">
+                                <input type="checkbox" class="form-check-input" id="isPrivate"
+                                    formControlName="isPrivate">
+                                <label class="form-check-label" for="isPrivate">
+                                    <i class="bi bi-lock-fill me-1"></i>Make private
+                                </label>
+                            </div>
+                        </div>
+                        <button type="submit" class="btn btn-danger btn-publish rounded-pill fw-bold px-4 py-2"
+                            [disabled]="pinForm.invalid">
+                            <i class="bi me-2" [ngClass]="pinForm.get('isDraft')?.value ? 'bi-save' : 'bi-send'"></i>
+                            {{ pinForm.get('isDraft')?.value ? 'Save Draft' : 'Publish' }}
+                        </button>
+                    </div>
+
+                    <!-- Error Message -->
+                    <div *ngIf="error" class="alert alert-danger d-flex align-items-center py-3 rounded-3">
+                        <i class="bi bi-exclamation-circle me-2"></i>{{ error }}
+                    </div>
+
+                    <!-- Board Selection (Required) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold"><i class="bi bi-collection me-2"></i>Choose Board *</label>
+                        <select class="form-select form-select-lg rounded-3" formControlName="boardId">
+                            <option [ngValue]="null" disabled>Select a board</option>
+                            <option *ngFor="let board of boards" [ngValue]="board.id">{{ board.name }}</option>
+                        </select>
+                        <div *ngIf="boards.length === 0" class="mt-2">
+                            <button type="button" class="btn btn-outline-danger btn-sm rounded-pill"
+                                (click)="createNewBoard()">
+                                <i class="bi bi-plus-lg me-1"></i>Create new board
+                            </button>
+                        </div>
+                    </div>
+
+                    <!-- Title (Required) -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold"><i class="bi bi-fonts me-2"></i>Title *</label>
+                        <input type="text" class="form-control form-control-lg custom-input"
+                            placeholder="Add your title" formControlName="title">
+                    </div>
+
+                    <!-- Description -->
+                    <div class="mb-4">
+                        <div class="d-flex align-items-center mb-3">
+                            <div class="avatar-circle me-2">
+                                {{ username?.charAt(0)?.toUpperCase() || 'U' }}
+                            </div>
+                            <span class="fw-bold">{{ username || 'You' }}</span>
+                        </div>
+                        <textarea class="form-control custom-input" rows="3"
+                            placeholder="Tell everyone what your Pin is about" formControlName="description"></textarea>
+                    </div>
+
+                    <!-- Upload Type Toggle -->
+                    <div class="mb-4">
+                        <label class="form-label fw-bold"><i class="bi bi-image me-2"></i>Add Image or Video *</label>
+                        <div class="btn-group w-100 mb-3 upload-toggle" role="group">
+                            <button type="button" class="btn btn-toggle" 
+                                [class.active]="uploadType === 'file'"
+                                (click)="setUploadType('file')">
+                                <i class="bi bi-upload me-2"></i>Upload from Device
+                            </button>
+                            <button type="button" class="btn btn-toggle"
+                                [class.active]="uploadType === 'url'"
+                                (click)="setUploadType('url')">
+                                <i class="bi bi-link-45deg me-2"></i>Paste URL
+                            </button>
+                        </div>
+
+                        <!-- File Upload -->
+                        <div *ngIf="uploadType === 'file'">
+                            <div class="upload-dropzone" (click)="fileInput.click()">
+                                <input type="file" #fileInput class="d-none" 
+                                    accept="image/jpeg,image/png,image/gif,image/webp,video/mp4,video/webm,video/ogg"
+                                    (change)="onFileSelected($event)">
+                                <div class="dropzone-icon">
+                                    <i class="bi bi-cloud-arrow-up"></i>
+                                </div>
+                                <p class="mb-1 fw-medium">Click to upload image or video</p>
+                                <small class="text-muted">Supports: JPEG, PNG, GIF, WebP, MP4, WebM, OGG</small>
+                            </div>
+                            <div *ngIf="selectedFile" class="file-info mt-3">
+                                <i class="bi" [ngClass]="isVideo ? 'bi-film' : 'bi-image'"></i>
+                                <span class="flex-grow-1 ms-2">{{ selectedFile.name }}</span>
+                                <span class="badge bg-danger rounded-pill">{{ getFileSize() }}</span>
+                            </div>
+                        </div>
+
+                        <!-- URL Input -->
+                        <div *ngIf="uploadType === 'url'">
+                            <input type="text" class="form-control custom-input"
+                                placeholder="https://example.com/image.jpg" formControlName="imageUrl">
+                            <small class="text-muted d-block mt-2">Enter a direct link to an image or video</small>
+                        </div>
+                    </div>
+
+                    <!-- Source/Destination Link -->
+                    <div class="mb-4">
+                        <label class="form-label"><i class="bi bi-link-45deg me-2"></i>Destination Link</label>
+                        <input type="text" class="form-control custom-input"
+                            placeholder="Add a link (https://...)" formControlName="sourceUrl">
+                    </div>
+
+                    <!-- Alt Text (Optional) -->
+                    <div class="mb-4">
+                        <label class="form-label"><i class="bi bi-universal-access me-2"></i>Alt Text <small class="text-muted">(Optional)</small></label>
+                        <input type="text" class="form-control custom-input"
+                            placeholder="Describe your image for accessibility" formControlName="altText">
+                    </div>
+
+                    <!-- Attribution (Optional) -->
+                    <div class="mb-4">
+                        <label class="form-label"><i class="bi bi-person-badge me-2"></i>Attribution <small class="text-muted">(Optional)</small></label>
+                        <input type="text" class="form-control custom-input" placeholder="Photo by John Doe"
+                            formControlName="attribution">
+                    </div>
+
+                    <!-- Keywords/Tags -->
+                    <div class="mb-4">
+                        <label class="form-label"><i class="bi bi-tags me-2"></i>Keywords</label>
+                        <div class="d-flex gap-2 mb-3">
+                            <input type="text" class="form-control custom-input flex-grow-1"
+                                placeholder="Add a keyword and press Enter" [(ngModel)]="keywordsInput"
+                                [ngModelOptions]="{standalone: true}" (keydown.enter)="addKeyword($event)">
+                            <button type="button" class="btn btn-outline-danger rounded-pill px-3"
+                                (click)="addKeyword($event)"><i class="bi bi-plus-lg"></i></button>
+                        </div>
+                        <div class="d-flex flex-wrap gap-2">
+                            <span class="badge keyword-badge"
+                                *ngFor="let kw of pinForm.get('keywords')?.value">
+                                {{ kw }}
+                                <i class="bi bi-x ms-1" style="cursor: pointer;" (click)="removeKeyword(kw)"></i>
+                            </span>
+                        </div>
+                    </div>
+
+                </form>
+            </div>
+        </div>
+    </div>
+</div>

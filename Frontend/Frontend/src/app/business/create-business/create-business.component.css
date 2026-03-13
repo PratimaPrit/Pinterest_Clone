@@ -1,0 +1,144 @@
+/* Create Business Page Styles */
+.create-business-container {
+    min-height: calc(100vh - 80px);
+    background: linear-gradient(135deg, #f8f9ff 0%, #f0f0ff 100%);
+    padding: 40px 0;
+}
+
+.create-business-card {
+    border-radius: 24px;
+    overflow: hidden;
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from { opacity: 0; transform: translateY(30px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* Header Icon */
+.icon-wrapper {
+    width: 90px;
+    height: 90px;
+    border-radius: 24px;
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    font-size: 2.25rem;
+    box-shadow: 0 8px 32px rgba(99, 102, 241, 0.35);
+}
+
+/* Form Labels */
+.form-label {
+    color: #333;
+    margin-bottom: 10px;
+    font-size: 0.95rem;
+}
+
+.form-label .text-primary {
+    color: #6366f1 !important;
+}
+
+/* Form Controls */
+.form-control,
+.form-select {
+    border: 2px solid #e9ecef;
+    padding: 14px 24px;
+    transition: all 0.2s ease;
+    font-size: 1rem;
+}
+
+.form-control:focus,
+.form-select:focus {
+    border-color: #6366f1;
+    box-shadow: 0 0 0 4px rgba(99, 102, 241, 0.1);
+}
+
+.form-control::placeholder {
+    color: #adb5bd;
+}
+
+/* Input Groups */
+.input-group-text {
+    background: #f8f9ff;
+    border: 2px solid #e9ecef;
+    border-right: none;
+    color: #6366f1;
+    padding-left: 20px;
+    padding-right: 12px;
+}
+
+.input-group .form-control {
+    border-left: none;
+}
+
+.input-group:focus-within .input-group-text {
+    border-color: #6366f1;
+    background: #f0f0ff;
+}
+
+.input-group:focus-within .form-control {
+    border-color: #6366f1;
+}
+
+/* Textarea */
+textarea.form-control {
+    border-radius: 16px !important;
+    resize: none;
+}
+
+/* Submit Button */
+.btn-create {
+    background: linear-gradient(135deg, #6366f1 0%, #8b5cf6 100%);
+    border: none;
+    color: #fff;
+    font-size: 1.1rem;
+    transition: all 0.3s ease;
+}
+
+.btn-create:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 8px 24px rgba(99, 102, 241, 0.4);
+    color: #fff;
+}
+
+.btn-create:disabled {
+    opacity: 0.7;
+    transform: none;
+}
+
+/* Alerts */
+.alert {
+    border-radius: 16px;
+    border: none;
+    padding: 16px 20px;
+}
+
+.alert-success {
+    background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
+    color: #065f46;
+}
+
+.alert-danger {
+    background: linear-gradient(135deg, #fee2e2 0%, #fecaca 100%);
+    color: #991b1b;
+}
+
+/* Responsive */
+@media (max-width: 768px) {
+    .create-business-container {
+        padding: 20px 0;
+    }
+    
+    .card-body {
+        padding: 24px !important;
+    }
+    
+    .icon-wrapper {
+        width: 70px;
+        height: 70px;
+        font-size: 1.75rem;
+    }
+}

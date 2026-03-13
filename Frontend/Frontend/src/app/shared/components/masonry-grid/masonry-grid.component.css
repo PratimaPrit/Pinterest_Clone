@@ -1,0 +1,55 @@
+/* Masonry Grid Component */
+.masonry-grid {
+    column-count: 2;
+    column-gap: 16px;
+    padding: 8px;
+}
+
+@media (min-width: 576px) {
+    .masonry-grid {
+        column-count: 3;
+        column-gap: 18px;
+    }
+}
+
+@media (min-width: 768px) {
+    .masonry-grid {
+        column-count: 4;
+        column-gap: 20px;
+    }
+}
+
+@media (min-width: 992px) {
+    .masonry-grid {
+        column-count: 5;
+    }
+}
+
+@media (min-width: 1200px) {
+    .masonry-grid {
+        column-count: 6;
+    }
+}
+
+@media (min-width: 1400px) {
+    .masonry-grid {
+        column-count: 7;
+    }
+}
+
+.masonry-item {
+    break-inside: avoid;
+    margin-bottom: 16px;
+    animation: fadeIn 0.3s ease-out;
+}
+
+@keyframes fadeIn {
+    from { 
+        opacity: 0; 
+        transform: translateY(10px); 
+    }
+    to { 
+        opacity: 1; 
+        transform: translateY(0); 
+    }
+}

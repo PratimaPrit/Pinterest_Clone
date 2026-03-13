@@ -1,0 +1,459 @@
+/* Pin Detail Page Styles */
+.pin-detail-container {
+    min-height: calc(100vh - 80px);
+    padding: 40px 20px;
+    max-width: 960px;
+    margin: 0 auto;
+}
+
+.draft-banner {
+    max-width: 100%;
+    border-radius: 16px;
+    margin-bottom: 24px;
+    border: none;
+    background: linear-gradient(135deg, #fff3cd 0%, #ffeaa7 100%);
+}
+
+.pin-detail-card {
+    border-radius: 32px !important;
+    overflow: hidden;
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Image Section */
+.pin-image-section {
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 400px;
+}
+
+.pin-image {
+    width: 100%;
+    max-height: 80vh;
+    object-fit: contain;
+}
+
+/* Content Section */
+.pin-content {
+    min-height: 400px;
+}
+
+/* Action Buttons */
+.btn-action {
+    width: 48px;
+    height: 48px;
+    border-radius: 50%;
+    background: #f1f3f4;
+    border: none;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+}
+
+.btn-action:hover {
+    background: #e9ecef;
+    transform: scale(1.05);
+}
+
+.btn-action.btn-delete:hover {
+    background: #ffebee;
+    color: #e60023;
+}
+
+.btn-action i {
+    font-size: 18px;
+}
+
+/* Save Button */
+.btn-save {
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    color: #fff;
+    border: none;
+    padding: 12px 24px;
+    transition: all 0.2s ease;
+}
+
+.btn-save:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(230, 0, 35, 0.4);
+    color: #fff;
+}
+
+.btn-save.saved {
+    background: #111;
+}
+
+/* Report Button */
+.btn-report {
+    transition: all 0.2s ease;
+}
+
+.btn-report:hover {
+    background: #fff3e0 !important;
+    color: #f57c00;
+}
+
+.btn-report i {
+    font-size: 18px;
+}
+
+/* Board Selector */
+.board-selector-dropdown {
+    position: absolute;
+    right: 0;
+    top: calc(100% + 12px);
+    width: 280px;
+    background: #fff;
+    border-radius: 16px;
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.15);
+    padding: 16px;
+    z-index: 1000;
+    animation: slideDown 0.2s ease-out;
+}
+
+@keyframes slideDown {
+    from {
+        opacity: 0;
+        transform: translateY(-8px);
+    }
+
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.board-list {
+    max-height: 240px;
+    overflow-y: auto;
+}
+
+.board-item {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    padding: 12px;
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    transition: background 0.2s ease;
+    text-align: left;
+}
+
+.board-item:hover {
+    background: #f8f9fa;
+}
+
+.board-thumb {
+    width: 48px;
+    height: 48px;
+    background: linear-gradient(135deg, #f1f3f4 0%, #e9ecef 100%);
+    border-radius: 8px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-right: 12px;
+}
+
+.board-thumb i {
+    font-size: 20px;
+    color: #adb5bd;
+}
+
+/* Destination Link */
+.destination-link {
+    color: #5f6368;
+    text-decoration: none;
+    font-size: 14px;
+    transition: color 0.2s ease;
+}
+
+.destination-link:hover {
+    color: #e60023;
+}
+
+/* Pin Info */
+.pin-title {
+    font-size: 2rem;
+    line-height: 1.3;
+}
+
+.pin-description {
+    font-size: 1rem;
+    line-height: 1.6;
+}
+
+/* Edit Form */
+.edit-form .custom-input {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 16px;
+    transition: all 0.2s ease;
+}
+
+.edit-form .custom-input:focus {
+    border-color: #e60023;
+    box-shadow: 0 0 0 4px rgba(230, 0, 35, 0.1);
+}
+
+/* Pin Owner */
+.owner-avatar {
+    width: 56px;
+    height: 56px;
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.25rem;
+    cursor: pointer;
+    transition: transform 0.2s ease;
+}
+
+.owner-avatar:hover {
+    transform: scale(1.05);
+}
+
+.owner-name:hover {
+    color: #e60023 !important;
+}
+
+/* Follow Button */
+.btn-follow {
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    color: #fff;
+    border: none;
+    padding: 10px 20px;
+    transition: all 0.2s ease;
+}
+
+.btn-follow:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(230, 0, 35, 0.4);
+    color: #fff;
+}
+
+.btn-follow.following {
+    background: #f1f3f4;
+    color: #111;
+}
+
+.btn-follow.following:hover {
+    background: #e9ecef;
+    box-shadow: none;
+}
+
+/* Backdrop */
+.backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: 999;
+}
+
+/* Delete Modal */
+.delete-modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    animation: fadeIn 0.2s ease-out;
+}
+
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+    }
+
+    to {
+        opacity: 1;
+    }
+}
+
+.delete-modal {
+    background: #fff;
+    border-radius: 24px;
+    padding: 32px;
+    max-width: 400px;
+    text-align: center;
+    animation: slideUp 0.3s ease-out;
+}
+
+.delete-icon {
+    width: 64px;
+    height: 64px;
+    background: #ffebee;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.delete-icon i {
+    font-size: 28px;
+    color: #e60023;
+}
+
+/* Report Modal */
+.modal-backdrop {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1050;
+    animation: fadeIn 0.2s ease-out;
+}
+
+.modal-card {
+    background: #fff;
+    border-radius: 24px;
+    padding: 32px;
+    max-width: 500px;
+    width: 90%;
+    animation: slideUp 0.3s ease-out;
+}
+
+.modal-card h3 {
+    margin-bottom: 24px;
+    font-weight: 600;
+    color: #111;
+}
+
+.modal-card label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 500;
+    color: #5f6368;
+    font-size: 14px;
+}
+
+.modal-card select,
+.modal-card textarea {
+    width: 100%;
+    padding: 12px 16px;
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    margin-bottom: 16px;
+    font-size: 14px;
+    transition: all 0.2s ease;
+}
+
+.modal-card select:focus,
+.modal-card textarea:focus {
+    outline: none;
+    border-color: #e60023;
+    box-shadow: 0 0 0 4px rgba(230, 0, 35, 0.1);
+}
+
+.modal-card textarea {
+    resize: vertical;
+    font-family: inherit;
+}
+
+.modal-card button {
+    padding: 12px 24px;
+    border-radius: 24px;
+    font-weight: 500;
+    font-size: 14px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    margin-right: 8px;
+    margin-top: 16px;
+}
+
+.modal-card button:first-of-type {
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    color: #fff;
+    border: none;
+}
+
+.modal-card button:first-of-type:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 16px rgba(230, 0, 35, 0.4);
+}
+
+.modal-card button:first-of-type:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.modal-card button:last-of-type {
+    background: #f1f3f4;
+    color: #111;
+    border: none;
+}
+
+.modal-card button:last-of-type:hover {
+    background: #e9ecef;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .pin-detail-container {
+        padding: 20px 16px;
+    }
+
+    .pin-detail-card {
+        border-radius: 24px !important;
+    }
+
+    .pin-image-section {
+        min-height: 300px;
+    }
+
+    .pin-title {
+        font-size: 1.5rem;
+    }
+}
+
+@media (max-width: 576px) {
+    .pin-detail-container {
+        padding: 16px 12px;
+    }
+
+    .pin-content {
+        padding: 20px !important;
+    }
+
+    .btn-action {
+        width: 40px;
+        height: 40px;
+    }
+
+    .owner-avatar {
+        width: 48px;
+        height: 48px;
+        font-size: 1rem;
+    }
+}

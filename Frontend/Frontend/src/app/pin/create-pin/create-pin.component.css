@@ -1,0 +1,288 @@
+/* Create Pin Page Styles */
+.create-pin-container {
+    min-height: calc(100vh - 80px);
+    padding: 40px 20px;
+    background: linear-gradient(135deg, #fef6f6 0%, #fff 50%, #fef6f6 100%);
+    display: flex;
+    justify-content: center;
+    align-items: flex-start;
+}
+
+.create-pin-card {
+    width: 100%;
+    max-width: 960px;
+    border-radius: 32px !important;
+    overflow: hidden;
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Preview Section */
+.preview-section {
+    width: 380px;
+    min-height: 500px;
+    background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    margin: 16px;
+    border-radius: 24px;
+}
+
+.preview-placeholder {
+    padding: 40px;
+}
+
+.upload-icon-wrapper {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+}
+
+.upload-icon-wrapper i {
+    font-size: 36px;
+    color: #fff;
+}
+
+.preview-image,
+.preview-video {
+    max-height: 460px;
+    object-fit: cover;
+    border-radius: 16px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.1);
+}
+
+/* Form Section */
+.form-section {
+    min-width: 420px;
+    padding: 32px !important;
+}
+
+/* Custom Checkbox */
+.custom-check .form-check-input {
+    width: 20px;
+    height: 20px;
+    border-radius: 6px;
+    border: 2px solid #ddd;
+}
+
+.custom-check .form-check-input:checked {
+    background-color: #e60023;
+    border-color: #e60023;
+}
+
+.custom-check .form-check-label {
+    padding-left: 8px;
+    font-weight: 500;
+}
+
+/* Publish Button */
+.btn-publish {
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    border: none;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+.btn-publish:hover:not(:disabled) {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(230, 0, 35, 0.4);
+}
+
+.btn-publish:disabled {
+    opacity: 0.6;
+    background: #adb5bd;
+}
+
+/* Custom Input */
+.custom-input {
+    border: 2px solid #e9ecef;
+    border-radius: 12px;
+    padding: 12px 16px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+    background: #f8f9fa;
+}
+
+.custom-input:focus {
+    border-color: #e60023;
+    box-shadow: 0 0 0 4px rgba(230, 0, 35, 0.1);
+    background: #fff;
+}
+
+/* Avatar */
+.avatar-circle {
+    width: 40px;
+    height: 40px;
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: #fff;
+    font-weight: 600;
+    font-size: 1.1rem;
+}
+
+/* Upload Toggle */
+.upload-toggle {
+    background: #f1f3f4;
+    padding: 4px;
+    border-radius: 16px;
+}
+
+.btn-toggle {
+    border: none;
+    background: transparent;
+    color: #5f6368;
+    font-weight: 600;
+    padding: 12px 24px;
+    border-radius: 12px;
+    transition: all 0.2s ease;
+}
+
+.btn-toggle:hover {
+    background: rgba(0, 0, 0, 0.05);
+}
+
+.btn-toggle.active {
+    background: #e60023;
+    color: #fff;
+    box-shadow: 0 2px 8px rgba(230, 0, 35, 0.3);
+}
+
+/* Upload Dropzone */
+.upload-dropzone {
+    border: 2px dashed #dee2e6;
+    border-radius: 16px;
+    padding: 40px 20px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    background: #fafafa;
+}
+
+.upload-dropzone:hover {
+    border-color: #e60023;
+    background: #fff5f5;
+}
+
+.dropzone-icon {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 16px;
+}
+
+.dropzone-icon i {
+    font-size: 28px;
+    color: #fff;
+}
+
+/* File Info */
+.file-info {
+    display: flex;
+    align-items: center;
+    padding: 12px 16px;
+    background: #f8f9fa;
+    border-radius: 12px;
+    border: 1px solid #e9ecef;
+}
+
+.file-info i {
+    font-size: 1.25rem;
+    color: #e60023;
+}
+
+/* Keyword Badge */
+.keyword-badge {
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    color: #fff;
+    padding: 8px 16px;
+    border-radius: 20px;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.keyword-badge i:hover {
+    transform: scale(1.2);
+}
+
+/* Form Select */
+.form-select {
+    border: 2px solid #e9ecef;
+    border-radius: 12px !important;
+    padding: 12px 16px;
+    background-color: #f8f9fa;
+    transition: all 0.2s ease;
+}
+
+.form-select:focus {
+    border-color: #e60023;
+    box-shadow: 0 0 0 4px rgba(230, 0, 35, 0.1);
+    background-color: #fff;
+}
+
+/* Responsive */
+@media (max-width: 992px) {
+    .create-pin-card .card-body {
+        flex-direction: column;
+    }
+    
+    .preview-section {
+        width: calc(100% - 32px);
+        min-height: 300px;
+    }
+    
+    .form-section {
+        min-width: auto;
+        width: 100%;
+    }
+}
+
+@media (max-width: 576px) {
+    .create-pin-container {
+        padding: 16px;
+    }
+    
+    .create-pin-card {
+        border-radius: 24px !important;
+    }
+    
+    .preview-section {
+        margin: 8px;
+        padding: 16px;
+    }
+    
+    .form-section {
+        padding: 20px !important;
+    }
+    
+    .upload-toggle {
+        flex-direction: column;
+    }
+    
+    .btn-toggle {
+        width: 100%;
+    }
+}

@@ -1,0 +1,207 @@
+/* Auth Container */
+.auth-container {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    background: linear-gradient(135deg, #fef2f2 0%, #fff1f2 50%, #fdf2f8 100%);
+}
+
+/* Auth Card */
+.auth-card {
+    width: 100%;
+    max-width: 440px;
+    background: white;
+    border-radius: 32px;
+    padding: 40px 36px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02),
+                0 12px 24px rgba(0, 0, 0, 0.05),
+                0 24px 48px rgba(230, 0, 35, 0.08);
+    animation: slideUp 0.5s ease-out;
+}
+
+@keyframes slideUp {
+    from {
+        opacity: 0;
+        transform: translateY(24px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* Logo */
+.logo-wrapper {
+    width: 64px;
+    height: 64px;
+    background: linear-gradient(135deg, #e60023 0%, #ff4757 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    box-shadow: 0 8px 24px rgba(230, 0, 35, 0.35);
+    transition: transform 0.3s ease;
+}
+
+.logo-wrapper:hover {
+    transform: scale(1.05) rotate(5deg);
+}
+
+.logo-wrapper i {
+    font-size: 32px;
+    color: white;
+}
+
+/* Account Type Toggle */
+.account-type-toggle {
+    display: flex;
+    background: #f3f4f6;
+    border-radius: 16px;
+    padding: 4px;
+    gap: 4px;
+}
+
+.toggle-btn {
+    flex: 1;
+    padding: 12px 16px;
+    border: none;
+    background: transparent;
+    border-radius: 12px;
+    font-weight: 600;
+    color: #6b7280;
+    cursor: pointer;
+    transition: all 0.2s ease;
+}
+
+.toggle-btn:hover {
+    color: #111;
+}
+
+.toggle-btn.active {
+    background: white;
+    color: #111;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+}
+
+/* Form Controls */
+.form-floating > .form-control {
+    border-radius: 16px;
+    height: 56px;
+    border: 2px solid #e5e7eb;
+    background-color: #f9fafb;
+    padding: 16px 20px;
+}
+
+.form-floating > .form-control:focus {
+    border-color: #e60023;
+    box-shadow: 0 0 0 4px rgba(230, 0, 35, 0.1);
+    background-color: white;
+}
+
+.form-floating > label {
+    padding: 16px 20px;
+    color: #6b7280;
+}
+
+/* Error Text */
+.error-text {
+    font-size: 12px;
+    color: #dc2626;
+    margin-top: 6px;
+    padding-left: 4px;
+}
+
+/* Button */
+.btn-danger {
+    background: linear-gradient(135deg, #e60023 0%, #ad081b 100%);
+    border: none;
+    border-radius: 28px;
+    padding: 16px 24px;
+    font-size: 1rem;
+    transition: all 0.2s ease;
+}
+
+.btn-danger:hover {
+    transform: scale(1.02);
+    box-shadow: 0 8px 24px rgba(230, 0, 35, 0.35);
+}
+
+.btn-danger:active {
+    transform: scale(0.98);
+}
+
+.btn-danger:disabled {
+    background: #d1d5db;
+    transform: none;
+    box-shadow: none;
+}
+
+/* Divider */
+.divider {
+    display: flex;
+    align-items: center;
+    color: #9ca3af;
+    font-size: 14px;
+    font-weight: 600;
+}
+
+.divider::before,
+.divider::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: #e5e7eb;
+}
+
+.divider span {
+    padding: 0 16px;
+}
+
+/* Alert */
+.alert-info {
+    background-color: #dbeafe;
+    color: #1e40af;
+    border: none;
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+.alert-danger {
+    border-radius: 12px;
+    font-size: 14px;
+}
+
+/* Links */
+a {
+    color: #111;
+    transition: color 0.2s ease;
+}
+
+a:hover {
+    color: #e60023;
+}
+
+/* Responsive */
+@media (max-width: 576px) {
+    .auth-card {
+        padding: 32px 24px;
+        border-radius: 24px;
+    }
+    
+    .logo-wrapper {
+        width: 56px;
+        height: 56px;
+    }
+    
+    .logo-wrapper i {
+        font-size: 28px;
+    }
+    
+    .toggle-btn {
+        padding: 10px 12px;
+        font-size: 14px;
+    }
+}

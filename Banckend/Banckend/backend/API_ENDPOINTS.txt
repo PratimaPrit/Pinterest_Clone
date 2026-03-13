@@ -1,0 +1,1100 @@
+================================================================================
+                    PINTEREST MICROSERVICES API DOCUMENTATION
+================================================================================
+
+Base URLs (via API Gateway):
+- Gateway: http://localhost:8080
+- User Service: http://localhost:8081
+- Content Service: http://localhost:8082
+- Search Service: http://localhost:8083
+- Business Service: http://localhost:8084
+
+
+================================================================================
+                            1. USER SERVICE APIS
+================================================================================
+
+--------------------------------------------------------------------------------
+1.1 AUTHENTICATION ENDPOINTS (AuthController)
+    Base Path: /users
+--------------------------------------------------------------------------------
+
+1.1.1 REGISTER USER
+-------------------------------
+Method: POST
+URL: /users/register
+Auth Required: No
+
+Request Body (JSON):
+{
+    "username": "john_doe",              // Required, 3-50 characters
+    "email": "john@example.com",         // Required, valid email format
+    "password": "password123",           // Required, 8-100 characters
+    "fullName": "John Doe"               // Optional
+}
+
+Success Response (201 Created):
+{
+    "success": true,
+    "message": "User registered successfully",
+    "data": {
+        "id": 1,
+        "username": "john_doe",
+        "email": "john@example.com",
+        "fullName": "John Doe",
+        "profileImageUrl": null,
+        "bio": null,
+        "role": "USER",
+        "createdAt": "2026-01-21T12:00:00"
+    }
+}
+
+
+1.1.2 LOGIN
+-------------------------------
+Method: POST
+URL: /users/login
+Auth Required: No
+
+Request Body (JSON):
+{
+    "usernameOrEmail": "john_doe",       // Required, username or email
+    "password": "password123"            // Required
+}
+
+Success Response (200 OK):
+{
+    "success": true,
+    "message": "Login successful",
+    "data": {
+        "accessToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+        "refreshToken": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+        "tokenType": "Bearer",
+        "expiresIn": 3600000,
+        "userId": 1,
+        "username": "john_doe",
+        "email": "john@example.com",
+        "role": "USER"
+    }
+}
+
+
+1.1.3 LOGOUT
+-------------------------------
+Method: POST
+URL: /users/logout
+Auth Required: Yes
+
+Headers:
+- Authorization: Bearer <access_token>
+
+Success Response (200 OK):
+{
+    "success": true,
+    "message": "Logout successful",
+    "data": null
+}
+
+
+1.1.4 FORGOT PASSWORD
+-------------------------------
+Method: POST
+URL: /users/forgot-password
+Auth Required: No
+
+Request Body (JSON):
+{
+    "emailOrMobile": "john@example.com"  // Required
+}
+
+Success Response (200 OK):
+{
+    "success": true,
+    "message": "Password reset instructions sent",
+    "data": null
+}
+
+
+1.1.5 RESET PASSWORD
+-------------------------------
+Method: POST
+URL: /users/reset-password
+Auth Required: No
+
+Request Body (JSON):
+{
+    "token": "abc123-reset-token",       // Required, from forgot password email
+    "newPassword": "newpassword123",     // Required, 8-100 characters
+    "confirmPassword": "newpassword123"  // Required, must match newPassword
+}
+
+Success Response (200 OK):
+{
+    "success": true,
+    "message": "Password reset successfully",
+    "data": null
+}
+
+
+--------------------------------------------------------------------------------
+1.2 USER PROFILE & SOCIAL ENDPOINTS (UserController)
+    Base Path: /users
+--------------------------------------------------------------------------------
+
+1.2.1 GET USER BY ID
+-------------------------------
+Method: GET
+URL: /users/{id}
+Auth Required: Yes // Use Bearer Token
+
+Path Parameters:
+- id: User ID (Long)
+
+Headers:
+- Authorization: Bearer <access_token>
+
+Success Response (200 OK):
+{
+    "success": true,
+    "data": {
+        "id": 1,
+        "username": "john_doe",
+        "email": "john@example.com",
+        "fullName": "John Doe",
+        "profileImageUrl": "https://...",
+        "bio": "Hello world",
+        "role": "USER",
+        "createdAt": "2026-01-21T12:00:00"
+    }
+}
+
+
+1.2.2 GET USER BY USERNAME
+-------------------------------
+Method: GET
+URL: /users/username/{username}
+Auth Required: Yes
+
+Path Parameters:
+- username: Username (String)
+
+Headers:
+- Authorization: Bearer <access_token>
+
+
+1.2.3 UPDATE USER PROFILE
+-------------------------------
+Method: PUT
+URL: /users/{id}
+Auth Required: Yes
+
+Path Parameters:
+- id: User ID (Long)
+
+Headers:
+- Authorization: Bearer <access_token>
+
+Request Body (JSON):
+{
+    "fullName": "John Updated",
+    "bio": "My new bio",
+    "profileImageUrl": "https://example.com/image.jpg"
+}
+
+
+
+
+
+================================================================================
+                           2. CONTENT SERVICE APIS
+================================================================================
+
+--------------------------------------------------------------------------------
+2.1 BOARD ENDPOINTS (BoardController)
+    Base Path: /boards
+--------------------------------------------------------------------------------
+
+2.1.1 CREATE BOARD
+-------------------------------
+Method: POST
+URL: /boards
+Auth Required: Yes
+
+Headers:
+- X-User-Id: <user_id> (from gateway after auth)
+
+Request Body (JSON):
+{
+    "name": "My Travel Board",           // Required, max 255 chars
+    "description": "Places to visit",    // Optional, max 1000 chars
+    "coverImageUrl": "https://...",      // Optional
+    "isPrivate": false,                  // Optional, default false
+    "isCollaborative": false             // Optional, default false
+}
+
+Success Response (201 Created):
+{
+    "success": true,
+    "message": "Board created successfully",
+    "data": {
+        "id": 1,
+        "name": "My Travel Board",
+        "description": "Places to visit",
+        "userId": 1,
+        "coverImageUrl": "https://...",
+        "isPrivate": false,
+        "pinCount": 0,
+        "createdAt": "2026-01-21T12:00:00"
+    }
+}
+
+
+2.1.2 GET BOARD BY ID
+-------------------------------
+Method: GET
+URL: /boards/{id}
+Auth Required: Yes
+
+Path Parameters:
+- id: Board ID (Long)
+
+
+2.1.3 GET BOARDS BY USER ID
+-------------------------------
+Method: GET
+URL: /boards/user/{userId}
+Auth Required: Yes
+
+Path Parameters:
+- userId: User ID (Long)
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+
+
+2.1.4 GET PUBLIC BOARDS BY USER ID
+-------------------------------
+Method: GET
+URL: /boards/user/{userId}/public
+Auth Required: Yes
+
+Path Parameters:
+- userId: User ID (Long)
+
+
+2.1.5 UPDATE BOARD
+-------------------------------
+Method: PUT
+URL: /boards/{id}
+Auth Required: Yes
+
+Path Parameters:
+- id: Board ID (Long)
+
+Headers:
+- X-User-Id: <user_id>
+
+Request Body (JSON):
+{
+    "name": "Updated Board Name",
+    "description": "Updated description",
+    "coverImageUrl": "https://...",
+    "isPrivate": true,
+    "isCollaborative": true
+}
+
+
+2.1.6 DELETE BOARD
+-------------------------------
+Method: DELETE
+URL: /boards/{id}
+Auth Required: Yes
+
+Path Parameters:
+- id: Board ID (Long)
+
+Headers:
+- X-User-Id: <user_id>
+
+
+2.1.7 REORDER BOARDS
+-------------------------------
+Method: POST
+URL: /boards/reorder
+Auth Required: Yes
+
+Headers:
+- X-User-Id: <user_id>
+
+Request Body (JSON):
+[1, 3, 2, 5, 4]  // Array of board IDs in desired order
+
+
+--------------------------------------------------------------------------------
+2.2 PIN ENDPOINTS (PinController)
+    Base Path: /pins
+--------------------------------------------------------------------------------
+
+2.2.1 CREATE PIN
+-------------------------------
+Method: POST
+URL: /pins
+Auth Required: Yes
+
+Headers:
+- X-User-Id: <user_id>
+
+Request Body (JSON):
+{
+    "boardId": 1,                        // Required
+    "title": "Beautiful Sunset",         // Required, max 255 chars
+    "description": "A sunset photo",     // Optional, max 2000 chars
+    "imageUrl": "https://...",           // Optional
+    "videoUrl": "https://...",           // Optional
+    "sourceUrl": "https://...",          // Optional
+    "altText": "Sunset over ocean",      // Optional
+    "attribution": "Photo by John",      // Optional
+    "isDraft": false,                    // Optional
+    "keywords": ["sunset", "nature"]     // Optional
+}
+
+Success Response (201 Created):
+{
+    "success": true,
+    "message": "Pin created successfully",
+    "data": {
+        "id": 1,
+        "boardId": 1,
+        "userId": 1,
+        "title": "Beautiful Sunset",
+        "description": "A sunset photo",
+        "imageUrl": "https://...",
+        "createdAt": "2026-01-21T12:00:00"
+    }
+}
+
+
+2.2.2 GET PIN BY ID
+-------------------------------
+Method: GET
+URL: /pins/{id}
+Auth Required: Yes
+
+Path Parameters:
+- id: Pin ID (Long)
+
+
+2.2.3 GET PINS BY USER ID
+-------------------------------
+Method: GET
+URL: /pins/user/{userId}
+Auth Required: Yes
+
+Path Parameters:
+- userId: User ID (Long)
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+
+
+2.2.4 GET PINS BY BOARD ID
+-------------------------------
+Method: GET
+URL: /pins/board/{boardId}
+Auth Required: Yes
+
+Path Parameters:
+- boardId: Board ID (Long)
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+
+
+2.2.5 GET DRAFT PINS
+-------------------------------
+Method: GET
+URL: /pins/drafts
+Auth Required: Yes
+
+Headers:
+- X-User-Id: <user_id>
+
+
+2.2.6 GET PUBLIC FEED
+-------------------------------
+Method: GET
+URL: /pins/feed
+Auth Required: Yes
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+
+
+2.2.7 UPDATE PIN
+-------------------------------
+Method: PUT
+URL: /pins/{id}
+Auth Required: Yes
+
+Path Parameters:
+- id: Pin ID (Long)
+
+Headers:
+- X-User-Id: <user_id>
+
+Request Body (JSON):
+{
+    "boardId": 1,
+    "title": "Updated Title",
+    "description": "Updated description",
+    "imageUrl": "https://...",
+    "videoUrl": "https://...",
+    "sourceUrl": "https://...",
+    "altText": "Updated alt text",
+    "attribution": "Updated attribution",
+    "isDraft": false,
+    "keywords": ["updated", "keywords"]
+}
+
+
+2.2.8 DELETE PIN
+-------------------------------
+Method: DELETE
+URL: /pins/{id}
+Auth Required: Yes
+
+Path Parameters:
+- id: Pin ID (Long)
+
+Headers:
+- X-User-Id: <user_id>
+
+
+================================================================================
+                           3. SEARCH SERVICE APIS
+================================================================================
+
+--------------------------------------------------------------------------------
+3.1 SEARCH ENDPOINTS (SearchController)
+    Base Path: /search
+--------------------------------------------------------------------------------
+
+3.1.1 SEARCH PINS
+-------------------------------
+Method: GET
+URL: /search/pins
+Auth Required: Yes
+
+Query Parameters:
+- q: Search query (String, required)
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+- sortBy: Sort order (default: "relevance", options: "relevance", "recent", "popular")
+- dateFrom: Start date filter (ISO DateTime format, optional)
+- dateTo: End date filter (ISO DateTime format, optional)
+
+Example: /search/pins?q=sunset&page=0&size=20&sortBy=recent
+
+Success Response (200 OK):
+{
+    "success": true,
+    "data": {
+        "content": [
+            {
+                "id": 1,
+                "title": "Beautiful Sunset",
+                "description": "...",
+                "imageUrl": "https://...",
+                "score": 0.95
+            }
+        ],
+        "page": 0,
+        "size": 20,
+        "totalElements": 100,
+        "totalPages": 5
+    }
+}
+
+
+3.1.2 SEARCH BOARDS
+-------------------------------
+Method: GET
+URL: /search/boards
+Auth Required: Yes
+
+Query Parameters:
+- q: Search query (String, required)
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+
+
+3.1.3 GET SEARCH SUGGESTIONS
+-------------------------------
+Method: GET
+URL: /search/suggestions
+Auth Required: Yes
+
+Query Parameters:
+- q: Partial search query (String, optional)
+
+Success Response (200 OK):
+{
+    "success": true,
+    "data": ["sunset", "sunset photography", "sunset beach"]
+}
+
+
+3.1.4 GET POPULAR PINS
+-------------------------------
+Method: GET
+URL: /search/pins/popular
+Auth Required: Yes
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+
+
+3.1.5 GET RECENT PINS
+-------------------------------
+Method: GET
+URL: /search/pins/recent
+Auth Required: Yes
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+
+
+================================================================================
+                          4. BUSINESS SERVICE APIS
+================================================================================
+
+--------------------------------------------------------------------------------
+4.1 BUSINESS PROFILE ENDPOINTS (BusinessController)
+    Base Path: /business
+--------------------------------------------------------------------------------
+
+4.1.1 CREATE BUSINESS PROFILE
+-------------------------------
+Method: POST
+URL: /business/profile
+Auth Required: Yes
+
+Headers:
+- X-User-Id: <user_id>
+
+Request Body (JSON):
+{
+    "businessName": "My Company",        // Required, max 255 chars
+    "businessType": "RETAIL",            // Optional
+    "description": "Company description",// Optional, max 2000 chars
+    "websiteUrl": "https://...",         // Optional
+    "contactEmail": "contact@...",       // Optional
+    "contactPhone": "+1234567890",       // Optional
+    "logoUrl": "https://...",            // Optional
+    "coverImageUrl": "https://...",      // Optional
+    "showcaseBoardIds": [1, 2, 3]        // Optional
+}
+
+Success Response (201 Created):
+{
+    "success": true,
+    "message": "Business profile created successfully",
+    "data": {
+        "id": 1,
+        "userId": 1,
+        "businessName": "My Company",
+        "businessType": "RETAIL",
+        "verified": false,
+        "createdAt": "2026-01-21T12:00:00"
+    }
+}
+
+
+4.1.2 GET BUSINESS PROFILE BY ID
+-------------------------------
+Method: GET
+URL: /business/profile/{id}
+Auth Required: Yes
+
+Path Parameters:
+- id: Business Profile ID (Long)
+
+
+4.1.3 GET BUSINESS PROFILE BY USER ID
+-------------------------------
+Method: GET
+URL: /business/profile/user/{userId}
+Auth Required: Yes
+
+Path Parameters:
+- userId: User ID (Long)
+
+
+4.1.4 UPDATE BUSINESS PROFILE
+-------------------------------
+Method: PUT
+URL: /business/profile
+Auth Required: Yes
+
+Headers:
+- X-User-Id: <user_id>
+
+Request Body (JSON): (same as create)
+
+
+4.1.5 SEARCH BUSINESS PROFILES
+-------------------------------
+Method: GET
+URL: /business/search
+Auth Required: Yes
+
+Query Parameters:
+- query: Search term (String, required)
+- page: Page number (default: 0)
+- size: Page size (default: 10)
+
+
+4.1.6 FOLLOW BUSINESS
+-------------------------------
+Method: POST
+URL: /business/{id}/follow
+Auth Required: Yes
+
+Headers:
+- X-User-Id: <user_id>
+
+Path Parameters:
+- id: Business Profile ID (Long)
+
+
+4.1.7 UNFOLLOW BUSINESS
+-------------------------------
+Method: DELETE
+URL: /business/{id}/follow
+Auth Required: Yes
+
+Headers:
+- X-User-Id: <user_id>
+
+Path Parameters:
+- id: Business Profile ID (Long)
+
+
+4.1.8 GET BUSINESS FOLLOWERS
+-------------------------------
+Method: GET
+URL: /business/{id}/followers
+Auth Required: Yes
+
+Path Parameters:
+- id: Business Profile ID (Long)
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 10)
+
+
+--------------------------------------------------------------------------------
+4.2 CAMPAIGN ENDPOINTS (BusinessController)
+    Base Path: /business
+--------------------------------------------------------------------------------
+
+4.2.1 CREATE CAMPAIGN
+-------------------------------
+Method: POST
+URL: /business/campaign
+Auth Required: Yes
+
+Headers:
+- X-User-Id: <user_id>
+
+Request Body (JSON):
+{
+    "name": "Summer Sale Campaign",      // Required
+    "description": "Campaign desc",      // Optional
+    "objective": "BRAND_AWARENESS",      // Required (BRAND_AWARENESS, TRAFFIC, CONVERSIONS, VIDEO_VIEWS, APP_INSTALLS)
+    "budget": 1000.00,                   // Optional (BigDecimal)
+    "dailyBudget": 50.00,                // Optional (BigDecimal)
+    "startDate": "2026-02-01T00:00:00",  // Optional (ISO DateTime)
+    "endDate": "2026-02-28T23:59:59",    // Optional (ISO DateTime)
+    "targetAudience": "18-35 yrs"        // Optional
+}
+
+Success Response (201 Created):
+{
+    "success": true,
+    "message": "Campaign created successfully",
+    "data": {
+        "id": 1,
+        "name": "Summer Sale Campaign",
+        "objective": "BRAND_AWARENESS",
+        "status": "DRAFT",
+        "createdAt": "2026-01-21T12:00:00"
+    }
+}
+
+
+4.2.2 GET USER'S CAMPAIGNS
+-------------------------------
+Method: GET
+URL: /business/campaigns
+Auth Required: Yes
+
+Headers:
+- X-User-Id: <user_id>
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+
+
+4.2.3 GET CAMPAIGN BY ID
+-------------------------------
+Method: GET
+URL: /business/campaign/{id}
+Auth Required: Yes
+
+Path Parameters:
+- id: Campaign ID (Long)
+
+
+4.2.4 UPDATE CAMPAIGN STATUS
+-------------------------------
+Method: PUT
+URL: /business/campaign/{id}/status
+Auth Required: Yes
+
+Path Parameters:
+- id: Campaign ID (Long)
+
+Query Parameters:
+- status: New status (DRAFT, ACTIVE, PAUSED, COMPLETED, CANCELLED)
+
+
+--------------------------------------------------------------------------------
+4.3 ADS ENDPOINTS (AdsController)
+    Base Path: /ads
+--------------------------------------------------------------------------------
+
+4.3.1 GET SPONSORED PINS
+-------------------------------
+Method: GET
+URL: /ads/sponsored-pins
+Auth Required: Yes
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 10)
+
+Success Response (200 OK):
+{
+    "success": true,
+    "data": {
+        "content": [
+            {
+                "id": 1,
+                "pinId": 123,
+                "campaignId": 1,
+                "title": "Sponsored Pin",
+                "imageUrl": "https://..."
+            }
+        ],
+        "page": 0,
+        "size": 10,
+        "totalElements": 50,
+        "totalPages": 5
+    }
+}
+
+
+4.3.2 GET TARGETED ADS
+-------------------------------
+Method: GET
+URL: /ads/targeted
+Auth Required: Yes
+
+Query Parameters:
+- audience: Target audience keyword (String, required)
+- page: Page number (default: 0)
+- size: Page size (default: 10)
+
+
+4.3.3 RECORD AD INTERACTION
+-------------------------------
+Method: POST
+URL: /ads/{id}/interact
+Auth Required: Yes
+
+Path Parameters:
+- id: Sponsored Pin ID (Long)
+
+Query Parameters:
+- type: Interaction type (CLICK or SAVE)
+
+
+================================================================================
+                              COMMON RESPONSE FORMATS
+================================================================================
+
+SUCCESS RESPONSE:
+{
+    "success": true,
+    "message": "Optional success message",
+    "data": { ... }
+}
+
+ERROR RESPONSE:
+{
+    "success": false,
+    "message": "Error description",
+    "errors": ["Error detail 1", "Error detail 2"],
+    "timestamp": "2026-01-21T12:00:00"
+}
+
+PAGINATED RESPONSE:
+{
+    "success": true,
+    "data": {
+        "content": [...],
+        "page": 0,
+        "size": 20,
+        "totalElements": 100,
+        "totalPages": 5
+    }
+}
+
+
+================================================================================
+                              HTTP STATUS CODES
+================================================================================
+
+200 OK              - Successful GET, PUT, DELETE operations
+================================================================================
+                           5. COLLABORATION SERVICE APIS
+================================================================================
+
+--------------------------------------------------------------------------------
+5.1 FOLLOW ENDPOINTS (FollowController)
+    Base Path: /collaboration
+--------------------------------------------------------------------------------
+
+5.1.1 FOLLOW USER
+-------------------------------
+Method: POST
+URL: /collaboration/users/{id}/follow
+Auth Required: Yes
+
+Path Parameters:
+- id: User ID to follow (Long)
+
+Headers:
+- Authorization: Bearer <access_token>
+- X-User-Id: <user_id> (from gateway)
+
+Success Response (200 OK):
+{
+    "success": true,
+    "message": "Followed user successfully",
+    "data": null
+}
+
+5.1.2 UNFOLLOW USER
+-------------------------------
+Method: DELETE
+URL: /collaboration/users/{id}/follow
+Auth Required: Yes
+
+Path Parameters:
+- id: User ID to unfollow (Long)
+
+Headers:
+- Authorization: Bearer <access_token>
+- X-User-Id: <user_id> (from gateway)
+
+5.1.3 GET FOLLOWERS
+-------------------------------
+Method: GET
+URL: /collaboration/users/{id}/followers
+Auth Required: Yes
+
+Path Parameters:
+- id: User ID (Long)
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+
+5.1.4 GET FOLLOWING
+-------------------------------
+Method: GET
+URL: /collaboration/users/{id}/following
+Auth Required: Yes
+
+Path Parameters:
+- id: User ID (Long)
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+
+5.1.5 CHECK IF FOLLOWING
+-------------------------------
+Method: GET
+URL: /collaboration/users/{id}/is-following/{targetId}
+Auth Required: Yes
+
+Path Parameters:
+- id: User ID (Long)
+- targetId: Target User ID (Long)
+
+
+--------------------------------------------------------------------------------
+5.2 INVITATION ENDPOINTS (InvitationController)
+    Base Path: /collaboration/invitations
+--------------------------------------------------------------------------------
+
+5.2.1 GET PENDING INVITATIONS
+-------------------------------
+Method: GET
+URL: /collaboration/invitations
+Auth Required: Yes
+
+Query Parameters:
+- page: Page number (default: 0)
+- size: Page size (default: 20)
+
+5.2.2 SEND INVITATION
+-------------------------------
+Method: POST
+URL: /collaboration/invitations
+Auth Required: Yes
+
+Request Body (JSON):
+{
+    "receiverId": 2,
+    "type": "BOARD_COLLABORATION", // or CONNECTION
+    "boardId": 1,                  // Required for API
+    "message": "Join my board!"
+}
+
+5.2.3 ACCEPT INVITATION // invitation table id dalna hai
+-------------------------------
+Method: POST
+URL: /collaboration/invitations/{id}/accept
+Auth Required: Yes
+
+5.2.4 DECLINE INVITATION
+-------------------------------
+Method: POST
+URL: /collaboration/invitations/{id}/decline
+Auth Required: Yes
+
+
+--------------------------------------------------------------------------------
+5.3 BOARD COLLABORATION ENDPOINTS (BoardCollaborationController)
+    Base Path: /collaboration/boards
+--------------------------------------------------------------------------------
+
+5.3.1 GET BOARD COLLABORATORS
+-------------------------------
+Method: GET
+URL: /collaboration/boards/{boardId}/collaborators
+Auth Required: Yes
+
+5.3.2 ADD COLLABORATOR
+-------------------------------
+Method: POST
+URL: /collaboration/boards/{boardId}/collaborators
+Auth Required: Yes
+
+Request Body (JSON):
+{
+    "userId": 2,
+    "role": "EDITOR" // or VIEWER
+}
+
+5.3.3 REMOVE COLLABORATOR
+-------------------------------
+Method: DELETE
+URL: /collaboration/boards/{boardId}/collaborators/{userId}
+Auth Required: Yes
+
+5.3.4 UPDATE COLLABORATOR ROLE
+-------------------------------
+Method: PUT
+URL: /collaboration/boards/{boardId}/collaborators/{userId}
+Auth Required: Yes
+
+Query Parameters:
+- role: New role (EDITOR/VIEWER)
+
+
+--------------------------------------------------------------------------------
+5.4 BLOCK & REPORT ENDPOINTS (BlockReportController)
+    Base Path: /collaboration
+--------------------------------------------------------------------------------
+
+5.4.1 BLOCK USER
+-------------------------------
+Method: POST
+URL: /collaboration/users/{userId}/block
+Auth Required: Yes
+
+5.4.2 UNBLOCK USER
+-------------------------------
+Method: DELETE
+URL: /collaboration/users/{userId}/block
+Auth Required: Yes
+
+5.4.3 GET BLOCKED USERS
+-------------------------------
+Method: GET
+URL: /collaboration/blocked
+Auth Required: Yes
+
+5.4.4 REPORT USER
+-------------------------------
+Method: POST
+URL: /collaboration/users/{userId}/report
+Auth Required: Yes
+
+Request Body (JSON):
+{
+    "reason": "SPAM",
+    "description": "Sending spam messages"
+}
+
+
+================================================================================
+                           6. RESPONSE CODES
+================================================================================
+
+201 Created         - Successful POST (resource created)
+400 Bad Request     - Validation errors, malformed request
+401 Unauthorized    - Missing or invalid authentication
+403 Forbidden       - Insufficient permissions
+404 Not Found       - Resource not found
+409 Conflict        - Duplicate resource (e.g., username already exists)
+500 Internal Error  - Server error
+
+
+================================================================================
+                              SWAGGER UI URLS
+================================================================================
+
+- User Service:     http://localhost:8081/swagger-ui.html
+- Content Service:  http://localhost:8082/swagger-ui.html
+- Search Service:   http://localhost:8083/swagger-ui.html
+- Business Service: http://localhost:8084/swagger-ui.html
+- Collaboration Service: http://localhost:8085/swagger-ui.html
+
+
+================================================================================
+                           END OF DOCUMENTATION
+================================================================================

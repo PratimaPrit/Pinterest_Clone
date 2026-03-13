@@ -1,0 +1,58 @@
+/* Home Component Styles */
+.home-container {
+    max-width: 100%;
+    padding: 24px 16px;
+    margin-top: 70px;
+}
+
+.pins-feed {
+    max-width: 1800px;
+    margin: 0 auto;
+}
+
+.loading-wrapper {
+    min-height: 300px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.empty-state-container {
+    min-height: 60vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.empty-icon {
+    width: 120px;
+    height: 120px;
+    background: linear-gradient(135deg, #e60023 0%, #ff4757 100%);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto;
+    box-shadow: 0 12px 40px rgba(230, 0, 35, 0.3);
+}
+
+.empty-icon i {
+    font-size: 48px;
+    color: white;
+}
+
+@media (max-width: 768px) {
+    .home-container {
+        padding: 16px 8px;
+        margin-top: 60px;
+    }
+    
+    .empty-icon {
+        width: 100px;
+        height: 100px;
+    }
+    
+    .empty-icon i {
+        font-size: 40px;
+    }
+}

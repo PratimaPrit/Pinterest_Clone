@@ -1,0 +1,159 @@
+<div class="create-board-wrapper">
+    <div class="create-board-container">
+        <!-- Decorative Elements -->
+        <div class="decorative-circle circle-1"></div>
+        <div class="decorative-circle circle-2"></div>
+        <div class="decorative-circle circle-3"></div>
+
+        <div class="create-board-card">
+            <!-- Header Section -->
+            <div class="card-header-section">
+                <div class="header-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                        <line x1="12" y1="8" x2="12" y2="16"></line>
+                        <line x1="8" y1="12" x2="16" y2="12"></line>
+                    </svg>
+                </div>
+                <h2 class="card-title">Create Board</h2>
+                <p class="card-subtitle">Organize your ideas and inspirations</p>
+            </div>
+
+            <!-- Error Alert -->
+            <div *ngIf="error" class="error-alert">
+                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="12"></line>
+                    <line x1="12" y1="16" x2="12.01" y2="16"></line>
+                </svg>
+                <span>{{ error }}</span>
+            </div>
+
+            <!-- Form Section -->
+            <form [formGroup]="form" (ngSubmit)="onSubmit()" class="create-board-form">
+                <!-- Board Name -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-text">Board Name</span>
+                        <span class="required-badge">Required</span>
+                    </label>
+                    <div class="input-wrapper">
+                        <input type="text" 
+                            class="form-input" 
+                            placeholder='Like "Places to Go" or "Recipes to Make"' 
+                            formControlName="name">
+                        <div class="input-focus-effect"></div>
+                    </div>
+                    <div class="input-hint" *ngIf="form.get('name')?.touched && form.get('name')?.invalid">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="currentColor">
+                            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-2h2v2zm0-4h-2V7h2v6z"/>
+                        </svg>
+                        Board name is required
+                    </div>
+                </div>
+
+                <!-- Description -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-text">Description</span>
+                        <span class="optional-badge">Optional</span>
+                    </label>
+                    <div class="textarea-wrapper">
+                        <textarea 
+                            class="form-textarea" 
+                            rows="3" 
+                            placeholder="What's your board about?"
+                            formControlName="description"></textarea>
+                        <div class="textarea-focus-effect"></div>
+                    </div>
+                </div>
+
+                <!-- Cover Image URL -->
+                <div class="form-group">
+                    <label class="form-label">
+                        <span class="label-text">Cover Image URL</span>
+                        <span class="optional-badge">Optional</span>
+                    </label>
+                    <div class="input-wrapper with-icon">
+                        <svg class="input-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect>
+                            <circle cx="8.5" cy="8.5" r="1.5"></circle>
+                            <polyline points="21 15 16 10 5 21"></polyline>
+                        </svg>
+                        <input type="text" 
+                            class="form-input with-icon" 
+                            placeholder="https://example.com/image.jpg"
+                            formControlName="coverImageUrl">
+                        <div class="input-focus-effect"></div>
+                    </div>
+                </div>
+
+                <!-- Image Preview -->
+                <div class="image-preview" *ngIf="form.get('coverImageUrl')?.value">
+                    <img [src]="form.get('coverImageUrl')?.value" 
+                         alt="Cover preview" 
+                         (error)="$any($event.target).style.display='none'"
+                         (load)="$any($event.target).style.display='block'">
+                </div>
+
+                <!-- Toggle Options -->
+                <div class="toggle-options">
+                    <div class="toggle-option">
+                        <div class="toggle-content">
+                            <div class="toggle-icon private">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+                                    <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+                                </svg>
+                            </div>
+                            <div class="toggle-text">
+                                <span class="toggle-title">Secret Board</span>
+                                <span class="toggle-description">Only you and collaborators can see this</span>
+                            </div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" formControlName="isPrivate">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+
+                    <div class="toggle-option">
+                        <div class="toggle-content">
+                            <div class="toggle-icon collaborative">
+                                <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                                    <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"></path>
+                                    <circle cx="9" cy="7" r="4"></circle>
+                                    <path d="M23 21v-2a4 4 0 0 0-3-3.87"></path>
+                                    <path d="M16 3.13a4 4 0 0 1 0 7.75"></path>
+                                </svg>
+                            </div>
+                            <div class="toggle-text">
+                                <span class="toggle-title">Collaboration</span>
+                                <span class="toggle-description">Let others add pins to this board</span>
+                            </div>
+                        </div>
+                        <label class="toggle-switch">
+                            <input type="checkbox" formControlName="isCollaborative">
+                            <span class="toggle-slider"></span>
+                        </label>
+                    </div>
+                </div>
+
+                <!-- Submit Button -->
+                <button type="submit" 
+                    class="submit-button" 
+                    [disabled]="form.invalid"
+                    [class.loading]="false">
+                    <span class="button-content">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                            <line x1="12" y1="5" x2="12" y2="19"></line>
+                            <line x1="5" y1="12" x2="19" y2="12"></line>
+                        </svg>
+                        <span>Create Board</span>
+                    </span>
+                    <span class="button-shimmer"></span>
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

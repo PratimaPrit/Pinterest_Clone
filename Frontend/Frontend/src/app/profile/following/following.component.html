@@ -1,0 +1,69 @@
+<div class="following-container">
+    <!-- Header -->
+    <div class="page-header d-flex justify-content-between align-items-center mb-4">
+        <h4 class="fw-bold mb-0"><i class="bi bi-person-plus me-2 text-danger"></i>Following</h4>
+        <a [routerLink]="['/profile', userId]" class="btn btn-light btn-back rounded-pill">
+            <i class="bi bi-arrow-left me-2"></i>Back to Profile
+        </a>
+    </div>
+
+    <!-- Search and Sort -->
+    <div class="filters-section mb-4" *ngIf="following.length > 0">
+        <div class="search-box">
+            <i class="bi bi-search"></i>
+            <input type="text" class="form-control search-input" placeholder="Search following..." [(ngModel)]="searchQuery"
+                (input)="onSearchChange()">
+        </div>
+        <div class="sort-buttons btn-group">
+            <button class="btn sort-btn" [class.active]="sortBy === 'recent'" (click)="onSortChange('recent')">
+                <i class="bi bi-clock me-1"></i>Recent
+            </button>
+            <button class="btn sort-btn" [class.active]="sortBy === 'alphabetical'" (click)="onSortChange('alphabetical')">
+                <i class="bi bi-sort-alpha-down me-1"></i>A-Z
+            </button>
+        </div>
+    </div>
+
+    <!-- Loading -->
+    <div *ngIf="loading" class="loading-state text-center py-5">
+        <div class="spinner-border text-danger" role="status"></div>
+        <p class="mt-3 text-muted">Loading...</p>
+    </div>
+
+    <!-- Following List -->
+    <div class="users-list" *ngIf="!loading">
+        <div class="user-card" *ngFor="let user of filteredFollowing">
+            <div class="user-avatar" [routerLink]="['/profile', user.id]">
+                <img *ngIf="user.profileImage" [src]="user.profileImage" alt="Profile">
+                <div *ngIf="!user.profileImage" class="avatar-placeholder">
+                    {{ user.username.charAt(0).toUpperCase() }}
+                </div>
+            </div>
+            <div class="user-info flex-grow-1" [routerLink]="['/profile', user.id]">
+                <p class="user-name mb-0 fw-bold">{{ user.fullName || user.username }}</p>
+                <small class="user-handle text-muted">@{{ user.username }}</small>
+            </div>
+            <a class="btn btn-view rounded-pill" [routerLink]="['/profile', user.id]">
+                View Profile
+            </a>
+        </div>
+    </div>
+
+    <!-- No Results -->
+    <div *ngIf="!loading && filteredFollowing.length === 0 && searchQuery" class="empty-state text-center py-5">
+        <div class="empty-icon mx-auto mb-3">
+            <i class="bi bi-search"></i>
+        </div>
+        <h5 class="fw-bold mb-2">No results found</h5>
+        <p class="text-muted">No users matching "{{ searchQuery }}"</p>
+    </div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && following.length === 0" class="empty-state text-center py-5">
+        <div class="empty-icon mx-auto mb-3">
+            <i class="bi bi-person-plus"></i>
+        </div>
+        <h5 class="fw-bold mb-2">Not following anyone yet</h5>
+        <p class="text-muted">Start following people to see them here</p>
+    </div>
+</div>

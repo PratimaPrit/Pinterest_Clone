@@ -1,0 +1,638 @@
+/* ==========================================
+   Create Board - Main Wrapper
+   ========================================== */
+.create-board-wrapper {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #fef5f5 0%, #fff5f7 50%, #fdf2f8 100%);
+    padding: 40px 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.create-board-container {
+    position: relative;
+    width: 100%;
+    max-width: 520px;
+    animation: fadeInUp 0.6s ease-out;
+}
+
+@keyframes fadeInUp {
+    from {
+        opacity: 0;
+        transform: translateY(30px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+/* ==========================================
+   Decorative Elements
+   ========================================== */
+.decorative-circle {
+    position: absolute;
+    border-radius: 50%;
+    pointer-events: none;
+    z-index: 0;
+}
+
+.circle-1 {
+    width: 200px;
+    height: 200px;
+    background: linear-gradient(135deg, rgba(230, 0, 35, 0.08), rgba(230, 0, 35, 0.02));
+    top: -60px;
+    right: -80px;
+    animation: float 8s ease-in-out infinite;
+}
+
+.circle-2 {
+    width: 150px;
+    height: 150px;
+    background: linear-gradient(135deg, rgba(230, 0, 35, 0.06), rgba(230, 0, 35, 0.01));
+    bottom: -40px;
+    left: -60px;
+    animation: float 10s ease-in-out infinite reverse;
+}
+
+.circle-3 {
+    width: 80px;
+    height: 80px;
+    background: linear-gradient(135deg, rgba(230, 0, 35, 0.1), rgba(230, 0, 35, 0.03));
+    top: 40%;
+    left: -30px;
+    animation: float 6s ease-in-out infinite;
+}
+
+@keyframes float {
+    0%, 100% { transform: translateY(0) scale(1); }
+    50% { transform: translateY(-20px) scale(1.05); }
+}
+
+/* ==========================================
+   Main Card
+   ========================================== */
+.create-board-card {
+    position: relative;
+    z-index: 1;
+    background: white;
+    border-radius: 28px;
+    padding: 40px;
+    box-shadow: 0 4px 6px rgba(0, 0, 0, 0.02),
+                0 12px 24px rgba(0, 0, 0, 0.04),
+                0 24px 48px rgba(230, 0, 35, 0.06);
+    transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.create-board-card:hover {
+    box-shadow: 0 8px 12px rgba(0, 0, 0, 0.03),
+                0 16px 32px rgba(0, 0, 0, 0.06),
+                0 32px 64px rgba(230, 0, 35, 0.08);
+    transform: translateY(-4px);
+}
+
+/* ==========================================
+   Header Section
+   ========================================== */
+.card-header-section {
+    text-align: center;
+    margin-bottom: 32px;
+}
+
+.header-icon {
+    width: 72px;
+    height: 72px;
+    margin: 0 auto 20px;
+    background: linear-gradient(145deg, #e60023, #c50020);
+    border-radius: 20px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+    box-shadow: 0 8px 24px rgba(230, 0, 35, 0.35);
+    animation: iconPulse 3s ease-in-out infinite;
+}
+
+@keyframes iconPulse {
+    0%, 100% { box-shadow: 0 8px 24px rgba(230, 0, 35, 0.35); }
+    50% { box-shadow: 0 12px 32px rgba(230, 0, 35, 0.45); }
+}
+
+.card-title {
+    font-size: 28px;
+    font-weight: 800;
+    color: #111;
+    margin: 0 0 8px 0;
+    letter-spacing: -0.5px;
+}
+
+.card-subtitle {
+    font-size: 15px;
+    color: #767676;
+    margin: 0;
+}
+
+/* ==========================================
+   Error Alert
+   ========================================== */
+.error-alert {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    background: linear-gradient(135deg, #fef2f2, #fee2e2);
+    border: 1px solid #fecaca;
+    border-radius: 14px;
+    margin-bottom: 24px;
+    color: #dc2626;
+    font-size: 14px;
+    font-weight: 500;
+    animation: shake 0.5s ease-in-out;
+}
+
+@keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    20%, 60% { transform: translateX(-8px); }
+    40%, 80% { transform: translateX(8px); }
+}
+
+/* ==========================================
+   Form Styles
+   ========================================== */
+.create-board-form {
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+}
+
+.form-group {
+    position: relative;
+}
+
+.form-label {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 10px;
+}
+
+.label-text {
+    font-size: 14px;
+    font-weight: 600;
+    color: #333;
+}
+
+.required-badge {
+    font-size: 11px;
+    font-weight: 600;
+    color: #e60023;
+    background: rgba(230, 0, 35, 0.08);
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+.optional-badge {
+    font-size: 11px;
+    font-weight: 500;
+    color: #767676;
+    background: #f5f5f5;
+    padding: 4px 10px;
+    border-radius: 20px;
+}
+
+/* ==========================================
+   Input Styles
+   ========================================== */
+.input-wrapper {
+    position: relative;
+}
+
+.input-wrapper.with-icon .form-input {
+    padding-left: 48px;
+}
+
+.input-icon {
+    position: absolute;
+    left: 16px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: #999;
+    z-index: 1;
+    transition: color 0.3s ease;
+}
+
+.input-wrapper:focus-within .input-icon {
+    color: #e60023;
+}
+
+.form-input {
+    width: 100%;
+    padding: 16px 20px;
+    font-size: 15px;
+    color: #111;
+    background: #fafafa;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    outline: none;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.form-input::placeholder {
+    color: #999;
+}
+
+.form-input:hover {
+    background: #f5f5f5;
+}
+
+.form-input:focus {
+    background: white;
+    border-color: #e60023;
+    box-shadow: 0 0 0 4px rgba(230, 0, 35, 0.1);
+}
+
+.input-focus-effect {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #e60023, #ff4757);
+    border-radius: 0 0 16px 16px;
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+.form-input:focus ~ .input-focus-effect {
+    width: 100%;
+}
+
+/* ==========================================
+   Textarea Styles
+   ========================================== */
+.textarea-wrapper {
+    position: relative;
+}
+
+.form-textarea {
+    width: 100%;
+    padding: 16px 20px;
+    font-size: 15px;
+    color: #111;
+    background: #fafafa;
+    border: 2px solid transparent;
+    border-radius: 16px;
+    outline: none;
+    resize: vertical;
+    min-height: 100px;
+    font-family: inherit;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.form-textarea::placeholder {
+    color: #999;
+}
+
+.form-textarea:hover {
+    background: #f5f5f5;
+}
+
+.form-textarea:focus {
+    background: white;
+    border-color: #e60023;
+    box-shadow: 0 0 0 4px rgba(230, 0, 35, 0.1);
+}
+
+.textarea-focus-effect {
+    position: absolute;
+    bottom: 0;
+    left: 50%;
+    width: 0;
+    height: 3px;
+    background: linear-gradient(90deg, #e60023, #ff4757);
+    border-radius: 0 0 16px 16px;
+    transition: all 0.3s ease;
+    transform: translateX(-50%);
+}
+
+.form-textarea:focus ~ .textarea-focus-effect {
+    width: 100%;
+}
+
+/* ==========================================
+   Input Hint / Error
+   ========================================== */
+.input-hint {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin-top: 8px;
+    font-size: 13px;
+    color: #e60023;
+    animation: fadeIn 0.3s ease;
+}
+
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(-4px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* ==========================================
+   Image Preview
+   ========================================== */
+.image-preview {
+    width: 100%;
+    height: 160px;
+    border-radius: 16px;
+    overflow: hidden;
+    background: linear-gradient(135deg, #f5f5f5, #efefef);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.image-preview img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: none;
+    animation: fadeIn 0.4s ease;
+}
+
+/* ==========================================
+   Toggle Options
+   ========================================== */
+.toggle-options {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+    background: linear-gradient(135deg, #fafafa, #f5f5f5);
+    border-radius: 20px;
+}
+
+.toggle-option {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 16px;
+    background: white;
+    border-radius: 14px;
+    transition: all 0.3s ease;
+    border: 1px solid transparent;
+}
+
+.toggle-option:hover {
+    border-color: #eee;
+    box-shadow: 0 4px 12px rgba(0, 0, 0, 0.04);
+}
+
+.toggle-content {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.toggle-icon {
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+}
+
+.toggle-icon.private {
+    background: linear-gradient(135deg, #fef3c7, #fde68a);
+    color: #d97706;
+}
+
+.toggle-icon.collaborative {
+    background: linear-gradient(135deg, #dbeafe, #bfdbfe);
+    color: #2563eb;
+}
+
+.toggle-text {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.toggle-title {
+    font-size: 14px;
+    font-weight: 600;
+    color: #111;
+}
+
+.toggle-description {
+    font-size: 12px;
+    color: #767676;
+}
+
+/* ==========================================
+   Toggle Switch
+   ========================================== */
+.toggle-switch {
+    position: relative;
+    width: 52px;
+    height: 28px;
+    flex-shrink: 0;
+}
+
+.toggle-switch input {
+    opacity: 0;
+    width: 0;
+    height: 0;
+}
+
+.toggle-slider {
+    position: absolute;
+    cursor: pointer;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: #ddd;
+    border-radius: 28px;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+}
+
+.toggle-slider::before {
+    position: absolute;
+    content: "";
+    height: 22px;
+    width: 22px;
+    left: 3px;
+    bottom: 3px;
+    background: white;
+    border-radius: 50%;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+}
+
+.toggle-switch input:checked + .toggle-slider {
+    background: linear-gradient(135deg, #e60023, #c50020);
+}
+
+.toggle-switch input:checked + .toggle-slider::before {
+    transform: translateX(24px);
+}
+
+.toggle-switch input:focus + .toggle-slider {
+    box-shadow: 0 0 0 4px rgba(230, 0, 35, 0.15);
+}
+
+/* ==========================================
+   Submit Button
+   ========================================== */
+.submit-button {
+    position: relative;
+    width: 100%;
+    padding: 18px 32px;
+    font-size: 16px;
+    font-weight: 700;
+    color: white;
+    background: linear-gradient(135deg, #e60023, #c50020);
+    border: none;
+    border-radius: 16px;
+    cursor: pointer;
+    overflow: hidden;
+    transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    box-shadow: 0 6px 20px rgba(230, 0, 35, 0.35);
+}
+
+.submit-button:hover:not(:disabled) {
+    transform: translateY(-3px);
+    box-shadow: 0 10px 28px rgba(230, 0, 35, 0.45);
+}
+
+.submit-button:active:not(:disabled) {
+    transform: translateY(-1px);
+    box-shadow: 0 4px 12px rgba(230, 0, 35, 0.35);
+}
+
+.submit-button:disabled {
+    background: linear-gradient(135deg, #ccc, #bbb);
+    box-shadow: none;
+    cursor: not-allowed;
+}
+
+.button-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+}
+
+.button-shimmer {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 100%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.2),
+        transparent
+    );
+    transition: left 0.5s ease;
+}
+
+.submit-button:hover:not(:disabled) .button-shimmer {
+    left: 100%;
+}
+
+/* ==========================================
+   Responsive Styles
+   ========================================== */
+@media (max-width: 575px) {
+    .create-board-wrapper {
+        padding: 20px 16px;
+        align-items: flex-start;
+    }
+
+    .create-board-card {
+        padding: 28px 20px;
+        border-radius: 24px;
+    }
+
+    .header-icon {
+        width: 60px;
+        height: 60px;
+        border-radius: 16px;
+    }
+
+    .header-icon svg {
+        width: 24px;
+        height: 24px;
+    }
+
+    .card-title {
+        font-size: 24px;
+    }
+
+    .card-subtitle {
+        font-size: 14px;
+    }
+
+    .form-input,
+    .form-textarea {
+        padding: 14px 16px;
+        font-size: 16px; /* Prevents zoom on iOS */
+    }
+
+    .toggle-options {
+        padding: 16px;
+    }
+
+    .toggle-option {
+        padding: 14px;
+        flex-wrap: wrap;
+        gap: 12px;
+    }
+
+    .toggle-content {
+        flex: 1;
+        min-width: 0;
+    }
+
+    .toggle-icon {
+        width: 40px;
+        height: 40px;
+    }
+
+    .toggle-description {
+        display: none;
+    }
+
+    .submit-button {
+        padding: 16px 24px;
+    }
+
+    .decorative-circle {
+        display: none;
+    }
+}
+
+@media (min-width: 576px) and (max-width: 767px) {
+    .create-board-card {
+        padding: 32px;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .create-board-container,
+    .header-icon,
+    .decorative-circle,
+    .submit-button,
+    .toggle-slider,
+    .toggle-slider::before {
+        animation: none;
+        transition: none;
+    }
+}

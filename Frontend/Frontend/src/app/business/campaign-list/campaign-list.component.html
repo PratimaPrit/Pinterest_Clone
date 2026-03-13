@@ -1,0 +1,67 @@
+<div class="container py-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">
+                <i class="bi bi-megaphone text-danger me-2"></i>My Campaigns
+            </h2>
+            <p class="text-muted mb-0">Create and manage your advertising campaigns</p>
+        </div>
+        <button class="btn btn-danger" (click)="createCampaign()">
+            <i class="bi bi-plus-lg me-1"></i>Create Campaign
+        </button>
+    </div>
+
+    <!-- Loading State -->
+    <div *ngIf="loading" class="text-center py-5">
+        <div class="spinner-border text-danger" role="status">
+            <span class="visually-hidden">Loading...</span>
+        </div>
+    </div>
+
+    <!-- Error State -->
+    <div *ngIf="error" class="alert alert-danger">{{ error }}</div>
+
+    <!-- Empty State -->
+    <div *ngIf="!loading && campaigns.length === 0" class="text-center py-5">
+        <i class="bi bi-megaphone text-muted" style="font-size: 4rem;"></i>
+        <p class="text-muted mt-3">No campaigns found.</p>
+        <button class="btn btn-outline-danger mt-2" (click)="createCampaign()">Create your first campaign</button>
+    </div>
+
+    <!-- Campaign Cards -->
+    <div class="row g-4">
+        <div *ngFor="let campaign of campaigns" class="col-md-6 col-lg-4">
+            <div class="card campaign-card h-100">
+                <div class="card-body">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <div class="campaign-icon">
+                            <i class="bi" [ngClass]="getObjectiveIcon(campaign.objective)"></i>
+                        </div>
+                        <span class="badge" [ngClass]="getStatusBadgeClass(campaign.status)">
+                            {{ campaign.status }}
+                        </span>
+                    </div>
+
+                    <h5 class="card-title mb-2">{{ campaign.name }}</h5>
+                    <p *ngIf="campaign.description" class="card-text text-muted small text-truncate">
+                        {{ campaign.description }}
+                    </p>
+
+                    <div class="d-flex justify-content-between text-muted small mt-3">
+                        <span><i class="bi bi-bullseye me-1"></i>{{ campaign.objective }}</span>
+                    </div>
+
+                    <div *ngIf="campaign.budget" class="mt-2">
+                        <small class="text-muted">Budget: </small>
+                        <strong>${{ campaign.budget }}</strong>
+                    </div>
+
+                    <div *ngIf="campaign.startDate || campaign.endDate" class="mt-2 small text-muted">
+                        <i class="bi bi-calendar me-1"></i>
+                        {{ campaign.startDate | date:'MMM d' }} - {{ campaign.endDate | date:'MMM d, yyyy' }}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>

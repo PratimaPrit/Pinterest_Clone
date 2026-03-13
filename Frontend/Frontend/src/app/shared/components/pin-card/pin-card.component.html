@@ -1,0 +1,66 @@
+<div class="card pin-card border-0 rounded-4 overflow-hidden position-relative" (click)="viewPin()">
+    <!-- Sponsored Badge -->
+    <span *ngIf="pin.isSponsored" class="sponsored-badge position-absolute">
+        <i class="bi bi-megaphone-fill me-1"></i>Sponsored
+    </span>
+    <img [src]="pin.imageUrl" class="card-img-top" [alt]="pin.title || 'Pin image'">
+    <div
+        class="card-overlay position-absolute top-0 start-0 w-100 h-100 d-flex flex-column justify-content-between p-3">
+        <div class="d-flex justify-content-end position-relative">
+            <button class="btn rounded-pill fw-bold btn-sm" [class.btn-danger]="!isSaved" [class.btn-dark]="isSaved"
+                (click)="toggleBoardSelector($event)">
+                {{ isSaved ? 'Saved' : 'Save' }}
+            </button>
+            <!-- Board Selector Dropdown -->
+            <div class="position-absolute end-0 mt-5 bg-white shadow rounded-4 p-3"
+                style="width: 200px; z-index: 1000; top: 0;" *ngIf="showBoardSelector"
+                (click)="$event.stopPropagation()">
+                <p class="fw-bold mb-2 small">Save to board</p>
+                <div class="list-group list-group-flush" style="max-height: 200px; overflow-y: auto;">
+                    <button class="list-group-item list-group-item-action d-flex align-items-center p-2 text-truncate"
+                        *ngFor="let board of userBoards" (click)="saveToBoard(board.id, $event)">
+                        <span class="small text-truncate">{{ board.name }}</span>
+                        <i *ngIf="board.userId !== pin.userId && pin.userId" class="bi bi-people-fill ms-2 text-muted"
+                            style="font-size: 0.75rem;"></i>
+                    </button>
+                </div>
+                <div *ngIf="userBoards.length === 0" class="text-muted text-center py-2">
+                    <small style="font-size: 0.75rem;">No boards found</small>
+                </div>
+            </div>
+            <!-- Backdrop for dropdown -->
+            <div class="position-fixed top-0 start-0 w-100 h-100" style="z-index: 999;" *ngIf="showBoardSelector"
+                (click)="toggleBoardSelector($event)"></div>
+        </div>
+        <div class="d-flex justify-content-between align-items-center" *ngIf="pin.sourceUrl">
+            <a [href]="pin.sourceUrl" target="_blank" class="btn btn-light rounded-pill btn-sm text-truncate"
+                style="max-width: 70%;" (click)="$event.stopPropagation()">
+                <i class="bi bi-arrow-up-right-circle-fill me-1"></i> {{ getDomain(pin.sourceUrl) }}
+            </a>
+        </div>
+    </div>
+</div>
+<!-- Pin Info -->
+<div class="pin-info mt-2 ps-1">
+    <h6 class="pin-title fw-bold text-truncate mb-1" *ngIf="pin.title">{{ pin.title }}</h6>
+    <p class="pin-description text-muted small mb-1" *ngIf="pin.description">
+        {{ pin.description | slice:0:80 }}{{ pin.description.length > 80 ? '...' : '' }}
+    </p>
+    <div class="pin-meta d-flex align-items-center gap-2">
+        <div class="creator-info d-flex align-items-center" *ngIf="pin.userName">
+            <div class="creator-avatar" *ngIf="pin.userProfileImageUrl; else defaultAvatar">
+                <img [src]="pin.userProfileImageUrl" alt="Creator" class="rounded-circle">
+            </div>
+            <ng-template #defaultAvatar>
+                <div
+                    class="creator-avatar-default rounded-circle bg-secondary text-white d-flex align-items-center justify-content-center">
+                    {{ pin.userName.charAt(0).toUpperCase() }}
+                </div>
+            </ng-template>
+            <span class="creator-name small text-muted ms-1">{{ pin.userName }}</span>
+        </div>
+        <span class="board-name small text-muted" *ngIf="pin.boardName">
+            <i class="bi bi-collection"></i> {{ pin.boardName }}
+        </span>
+    </div>
+</div>
